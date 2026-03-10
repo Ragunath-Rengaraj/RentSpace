@@ -1,0 +1,153 @@
+@import "@angular/material/prebuilt-themes/indigo-pink.css";
+
+/* Core Design System Tokens */
+:root {
+  --primary-color: #2C6E49;
+  --accent-color: #F4A261;
+  --bg-color: #F8F9FA;
+  --text-color: #212529;
+  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --transition: all 0.3s ease;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Outfit', 'Inter', Roboto, "Helvetica Neue", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1e4d33;
+}
+
+/* Global Material Overrides */
+.mat-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.mat-accent {
+  background-color: var(--accent-color) !important;
+}
+
+/* Utility Classes */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-padding {
+  padding: 80px 0;
+}
+
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+.mt-20 {
+  margin-top: 20px;
+}
+
+/* Premium Card Style */
+.premium-card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: var(--card-shadow);
+  transition: var(--transition);
+  overflow: hidden;
+  background: white;
+}
+
+.premium-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--hover-shadow);
+}
+
+/* Gradients */
+.primary-gradient {
+  background: linear-gradient(135deg, var(--primary-color), #3e8e5e);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease forwards;
+}
+
+/* Responsive Grid */
+.grid-container {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .grid-container {
+    grid-template-columns: 1fr;
+  }
+
+  .section-padding {
+    padding: 40px 0;
+  }
+}
+
+.error-snackbar {
+  background-color: #d32f2f !important;
+  color: white !important;
+
+  .mat-mdc-button {
+    color: #ffcdd2 !important;
+  }
+}
+
+.success-snackbar {
+  background-color: #2C6E49 !important;
+  color: white !important;
+
+  .mat-mdc-button {
+    color: #c8e6c9 !important;
+  }
+}
