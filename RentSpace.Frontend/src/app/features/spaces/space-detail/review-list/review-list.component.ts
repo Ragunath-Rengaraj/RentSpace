@@ -11,7 +11,7 @@ import { Review } from '../../../../core/models';
     template: `
     <div class="reviews-container">
       <div class="no-reviews" *ngIf="reviews.length === 0">
-        <p>No reviews yet for this space.</p>
+        <p>No reviews yet for this item.</p>
       </div>
 
       <div class="review-item animate-fade-in" *ngFor="let review of reviews">
@@ -48,5 +48,5 @@ import { Review } from '../../../../core/models';
 })
 export class ReviewListComponent {
     @Input() reviews: Review[] = [];
-    @Input() spaceId!: number;
+    @Input() listingId!: number;
 }

@@ -1,0 +1,259 @@
+<div class="form-container container section-padding">
+  <div class="form-header">
+    <div class="header-badge">Listing Studio</div>
+    <h1>{{ isEdit ? 'Update Your Listing' : 'List a New Space' }}</h1>
+    <p>Complete the steps below to reach thousands of potential renters.</p>
+  </div>
+
+  <mat-card class="premium-card main-form-card">
+    <mat-card-content>
+      <mat-stepper #stepper class="modern-stepper" [linear]="!isEdit" orientation="horizontal">
+        
+        <!-- Step 1: Category Selection -->
+        <mat-step [stepControl]="listingForm.get('subCategoryId')!">
+          <ng-template matStepLabel>
+            <div class="step-label-wrapper">
+              <span class="step-icon-fallback">1</span>
+              <span class="step-text">Category</span>
+            </div>
+          </ng-template>
+          
+          <div class="step-content">
+            <h2 class="section-title">What type of space are you listing?</h2>
+            <p class="section-subtitle">Choose a category that best describes your rental.</p>
+
+            <div class="category-grid" [class.has-selection]="selectedCategory !== null">
+              <div *ngFor="let cat of categories" 
+                   class="category-card" 
+                   [class.active]="selectedCategory?.id === cat.id"
+                   (click)="onCategoryChange(cat.id)"
+                   matRipple>
+                <div class="category-icon-wrapper">
+                  <mat-icon>{{ getCategoryIcon(cat.name) }}</mat-icon>
+                </div>
+                <div class="category-details">
+                   <h3 class="cat-name">{{ cat.name }}</h3>
+                   <p class="cat-features">{{ getCategoryFeatures(cat.name) }}</p>
+                   <span class="cat-tagline">Start here <mat-icon>trending_flat</mat-icon></span>
+                </div>
+                <div class="selection-indicator">
+                  <mat-icon>check_circle</mat-icon>
+                </div>
+              </div>
+            </div>
+
+            <div class="subcategory-wrapper animate-fade-in" *ngIf="subcategories.length > 0">
+              <h3 class="subsection-title">Specify the type</h3>
+              <div class="subcategory-pill-grid">
+                <button type="button" 
+                        *ngFor="let sub of subcategories" 
+                        class="sub-pill"
+                        [class.active]="getFormControl('subCategoryId').value === sub.id"
+                        (click)="onSubCategoryChange(sub.id); getFormControl('subCategoryId').setValue(sub.id)">
+                  <span class="sub-pill-icon">{{ getSubCategoryIcon(sub.name) }}</span>
+                  <span class="sub-pill-name">{{ sub.name }}</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="info-alert" *ngIf="selectedSubCategory">
+              <div class="alert-icon-bg">
+                <mat-icon>lightbulb</mat-icon>
+              </div>
+              <div class="alert-content">
+                <span>Typically, <strong>{{ selectedSubCategory.name }}</strong> is priced per <strong>{{ selectedSubCategory.pricingUnit }}</strong>.</span>
+              </div>
+            </div>
+
+            <div class="stepper-actions">
+              <button mat-flat-button class="saas-button primary-btn" matStepperNext [disabled]="!listingForm.get('subCategoryId')?.value">
+                <span>Continue to Basics</span>
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-step>
+
+        <!-- Step 2: Basic Info & Location -->
+        <mat-step>
+          <ng-template matStepLabel>
+            <div class="step-label-wrapper">
+              <span class="step-icon-fallback">2</span>
+              <span class="step-text">Basics</span>
+            </div>
+          </ng-template>
+          <div class="step-content">
+            <form [formGroup]="listingForm" class="modern-form-layout">
+              <h2 class="section-title">Basic Information</h2>
+              
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="flex-3">
+                  <mat-label>Title</mat-label>
+                  <input matInput formControlName="title" [placeholder]="titlePlaceholder">
+                  <mat-icon matPrefix>title</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="flex-1">
+                  <mat-label>Base Price (₹)</mat-label>
+                  <input matInput type="number" formControlName="basePrice">
+                  <span matPrefix>₹&nbsp;</span>
+                  <span matSuffix>/ {{ selectedSubCategory?.pricingUnit || 'unit' }}</span>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="5" [placeholder]="descriptionPlaceholder"></textarea>
+              </mat-form-field>
+
+              <h2 class="section-title mt-4">Location Details</h2>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Street Address</mat-label>
+                <input matInput formControlName="address">
+                <mat-icon matPrefix>location_on</mat-icon>
+              </mat-form-field>
+              
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>City</mat-label>
+                  <input matInput formControlName="city">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>State</mat-label>
+                  <input matInput formControlName="state">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Pincode</mat-label>
+                  <input matInput formControlName="pincode" maxlength="6">
+                </mat-form-field>
+              </div>
+
+              <div class="stepper-actions">
+                <button mat-stroked-button class="saas-button" matStepperPrevious>Back</button>
+                <button mat-flat-button class="saas-button primary-btn" matStepperNext>
+                  <span>Add Photos</span>
+                  <mat-icon>image</mat-icon>
+                </button>
+              </div>
+            </form>
+          </div>
+        </mat-step>
+
+        <!-- Step 3: Photos -->
+        <mat-step>
+          <ng-template matStepLabel>
+            <div class="step-label-wrapper">
+              <span class="step-icon-fallback">3</span>
+              <span class="step-text">Photos</span>
+            </div>
+          </ng-template>
+          <div class="step-content">
+            <h2 class="section-title">Visuals</h2>
+            <p class="section-subtitle">A good photo can increase your booking rate by up to 50%.</p>
+
+            <div class="photo-upload-container">
+              <div class="drop-zone" *ngIf="!imagePreview" (click)="triggerFileInput()" matRipple>
+                <div class="drop-zone-content">
+                  <div class="upload-icon-circle">
+                    <mat-icon>cloud_upload</mat-icon>
+                  </div>
+                  <h3>Upload Space Photo</h3>
+                  <p>Drag and drop or <span>browse your files</span></p>
+                  <span class="upload-meta">PNG, JPG up to 10MB</span>
+                </div>
+                <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none">
+              </div>
+              
+              <div class="modern-preview-card animate-scale-up" *ngIf="imagePreview">
+                <img [src]="imagePreview" alt="Listing Preview">
+                <div class="action-bar">
+                  <button mat-mini-fab color="warn" (click)="removeImage()" matTooltip="Delete Image">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                  <button mat-mini-fab class="accent-btn" (click)="triggerFileInput()" matTooltip="Change Image">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stepper-actions">
+              <button mat-stroked-button class="saas-button" matStepperPrevious>Back</button>
+              <button mat-flat-button class="saas-button primary-btn" matStepperNext>
+                <span>Last Step: Details</span>
+                <mat-icon>tune</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-step>
+
+        <!-- Step 4: Details -->
+        <mat-step>
+          <ng-template matStepLabel>
+            <div class="step-label-wrapper">
+              <span class="step-icon-fallback">4</span>
+              <span class="step-text">Details</span>
+            </div>
+          </ng-template>
+          <div class="step-content">
+            <form [formGroup]="listingForm" class="modern-form-layout">
+              <h2 class="section-title">Space Breakdown</h2>
+              
+              <div formGroupName="dynamicAttributes" class="dynamic-container">
+                
+                <!-- Properties Specific -->
+                <div *ngIf="selectedCategory?.name === 'Properties'" class="animate-fade-in">
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Area (Sq. Ft.)</mat-label>
+                      <input matInput type="number" formControlName="area">
+                      <mat-icon matSuffix>square_foot</mat-icon>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Furnishing Status</mat-label>
+                      <mat-select formControlName="furnishing">
+                        <mat-option *ngFor="let s of furnishingStatuses" [value]="s">{{ s }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                  
+                  <div class="checkbox-group">
+                    <mat-checkbox formControlName="parkingAvailable" class="modern-checkbox">Parking Included</mat-checkbox>
+                    <mat-checkbox formControlName="petFriendly" class="modern-checkbox">Pet Friendly Space</mat-checkbox>
+                  </div>
+                </div>
+
+                <!-- Sports Specific -->
+                <div *ngIf="selectedCategory?.name === 'Sports / Activities'" class="animate-fade-in">
+                   <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Player Capacity</mat-label>
+                      <input matInput type="number" formControlName="capacity">
+                      <mat-icon matSuffix>groups</mat-icon>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Surface Type</mat-label>
+                      <input matInput formControlName="surfaceType" placeholder="e.g. Grass, Wooden">
+                    </mat-form-field>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="stepper-actions flex-between mt-5">
+                <button mat-stroked-button class="saas-button" matStepperPrevious>Back</button>
+                <button mat-flat-button class="saas-button finish-btn" (click)="onSubmit()" [disabled]="loading">
+                  <mat-icon>{{ loading ? 'sync' : (isEdit ? 'save' : 'rocket_launch') }}</mat-icon>
+                  <span>{{ loading ? 'Saving...' : (isEdit ? 'Update Space' : 'Launch Listing') }}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </mat-step>
+
+      </mat-stepper>
+    </mat-card-content>
+  </mat-card>
+</div>
+>

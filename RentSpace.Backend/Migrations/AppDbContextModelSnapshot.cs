@@ -66,9 +66,35 @@ namespace RentalBookingSystem.API.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("RentalBookingSystem.API.Models.RentalSpace", b =>
+            modelBuilder.Entity("RentalBookingSystem.API.Models.Category", b =>
                 {
-                    b.Property<int>("SpaceId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconUrl")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("RentalBookingSystem.API.Models.Listing", b =>
+                {
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
@@ -77,18 +103,14 @@ namespace RentalBookingSystem.API.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)");
 
-                    b.Property<decimal>("AreaSqFt")
-                        .HasColumnType("decimal(10,2)");
-
                     b.Property<DateTime>("AvailableFrom")
                         .HasColumnType("datetime(6)");
 
                     b.Property<DateTime?>("AvailableUntil")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasColumnType("varchar(50)");
+                    b.Property<decimal>("BasePrice")
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -107,9 +129,9 @@ namespace RentalBookingSystem.API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Furnishing")
+                    b.Property<string>("DynamicAttributes")
                         .IsRequired()
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("json");
 
                     b.Property<double?>("Latitude")
                         .HasColumnType("double");
@@ -117,22 +139,10 @@ namespace RentalBookingSystem.API.Migrations
                     b.Property<double?>("Longitude")
                         .HasColumnType("double");
 
-                    b.Property<int>("MaxOccupants")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("ParkingAvailable")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("PetFriendly")
-                        .HasColumnType("tinyint(1)");
-
                     b.Property<string>("Pincode")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("varchar(10)");
-
-                    b.Property<decimal>("RentAmount")
-                        .HasColumnType("decimal(10,2)");
 
                     b.Property<string>("State")
                         .IsRequired()
@@ -144,6 +154,9 @@ namespace RentalBookingSystem.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("varchar(20)")
                         .HasDefaultValue("Active");
+
+                    b.Property<int>("SubCategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -158,11 +171,13 @@ namespace RentalBookingSystem.API.Migrations
                     b.Property<int>("VendorId")
                         .HasColumnType("int");
 
-                    b.HasKey("SpaceId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubCategoryId");
 
                     b.HasIndex("VendorId");
 
-                    b.ToTable("RentalSpaces");
+                    b.ToTable("Listings");
                 });
 
             modelBuilder.Entity("RentalBookingSystem.API.Models.Review", b =>
@@ -243,6 +258,32 @@ namespace RentalBookingSystem.API.Migrations
                     b.ToTable("SpaceImages");
                 });
 
+            modelBuilder.Entity("RentalBookingSystem.API.Models.SubCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("PricingUnit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("SubCategories");
+                });
+
             modelBuilder.Entity("RentalBookingSystem.API.Models.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -300,7 +341,7 @@ namespace RentalBookingSystem.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RentalBookingSystem.API.Models.RentalSpace", "Space")
+                    b.HasOne("RentalBookingSystem.API.Models.Listing", "Space")
                         .WithMany("Bookings")
                         .HasForeignKey("SpaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -311,13 +352,21 @@ namespace RentalBookingSystem.API.Migrations
                     b.Navigation("Space");
                 });
 
-            modelBuilder.Entity("RentalBookingSystem.API.Models.RentalSpace", b =>
+            modelBuilder.Entity("RentalBookingSystem.API.Models.Listing", b =>
                 {
+                    b.HasOne("RentalBookingSystem.API.Models.SubCategory", "SubCategory")
+                        .WithMany("Listings")
+                        .HasForeignKey("SubCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("RentalBookingSystem.API.Models.User", "Vendor")
-                        .WithMany("RentalSpaces")
+                        .WithMany("Listings")
                         .HasForeignKey("VendorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("SubCategory");
 
                     b.Navigation("Vendor");
                 });
@@ -330,7 +379,7 @@ namespace RentalBookingSystem.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RentalBookingSystem.API.Models.RentalSpace", "Space")
+                    b.HasOne("RentalBookingSystem.API.Models.Listing", "Space")
                         .WithMany("Reviews")
                         .HasForeignKey("SpaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -343,7 +392,7 @@ namespace RentalBookingSystem.API.Migrations
 
             modelBuilder.Entity("RentalBookingSystem.API.Models.SpaceAmenity", b =>
                 {
-                    b.HasOne("RentalBookingSystem.API.Models.RentalSpace", "Space")
+                    b.HasOne("RentalBookingSystem.API.Models.Listing", "Space")
                         .WithMany("Amenities")
                         .HasForeignKey("SpaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -354,7 +403,7 @@ namespace RentalBookingSystem.API.Migrations
 
             modelBuilder.Entity("RentalBookingSystem.API.Models.SpaceImage", b =>
                 {
-                    b.HasOne("RentalBookingSystem.API.Models.RentalSpace", "Space")
+                    b.HasOne("RentalBookingSystem.API.Models.Listing", "Space")
                         .WithMany("Images")
                         .HasForeignKey("SpaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -363,7 +412,23 @@ namespace RentalBookingSystem.API.Migrations
                     b.Navigation("Space");
                 });
 
-            modelBuilder.Entity("RentalBookingSystem.API.Models.RentalSpace", b =>
+            modelBuilder.Entity("RentalBookingSystem.API.Models.SubCategory", b =>
+                {
+                    b.HasOne("RentalBookingSystem.API.Models.Category", "Category")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("RentalBookingSystem.API.Models.Category", b =>
+                {
+                    b.Navigation("SubCategories");
+                });
+
+            modelBuilder.Entity("RentalBookingSystem.API.Models.Listing", b =>
                 {
                     b.Navigation("Amenities");
 
@@ -374,11 +439,16 @@ namespace RentalBookingSystem.API.Migrations
                     b.Navigation("Reviews");
                 });
 
+            modelBuilder.Entity("RentalBookingSystem.API.Models.SubCategory", b =>
+                {
+                    b.Navigation("Listings");
+                });
+
             modelBuilder.Entity("RentalBookingSystem.API.Models.User", b =>
                 {
                     b.Navigation("Bookings");
 
-                    b.Navigation("RentalSpaces");
+                    b.Navigation("Listings");
 
                     b.Navigation("Reviews");
                 });

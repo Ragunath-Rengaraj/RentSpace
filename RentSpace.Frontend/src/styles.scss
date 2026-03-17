@@ -151,3 +151,9 @@ body {
     color: #c8e6c9 !important;
   }
 }
+
+/* Fix text color in mat-select dropdown options */
+/* Material overlays are appended to the body, so they must be styled globally */
+.mat-mdc-option .mdc-list-item__primary-text {
+  color: #ffffff !important;
+}

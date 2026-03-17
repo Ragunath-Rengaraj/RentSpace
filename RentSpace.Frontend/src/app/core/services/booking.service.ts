@@ -26,4 +26,12 @@ export class BookingService {
   updateBookingStatus(id: number, status: BookingStatus): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}/status`, { status });
   }
+
+  deleteBooking(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
+  }
+
+  getBookedSlots(listingId: number, date: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/listing/${listingId}/booked-slots?date=${date}`);
+  }
 }

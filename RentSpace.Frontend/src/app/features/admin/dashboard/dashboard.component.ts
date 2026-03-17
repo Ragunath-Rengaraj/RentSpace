@@ -36,29 +36,30 @@ import { environment } from '../../../../environments/environment';
 
           <mat-card class="stat-card">
             <mat-card-header>
-              <mat-icon class="stat-icon properties-icon">apartment</mat-icon>
+              <mat-icon class="stat-icon vendors-icon">store</mat-icon>
               <div class="stat-info">
-                <mat-card-subtitle>Total Properties</mat-card-subtitle>
-                <mat-card-title>{{ stats?.totalProperties || 0 }}</mat-card-title>
+                <mat-card-subtitle>Total Vendors</mat-card-subtitle>
+                <mat-card-title>{{ stats?.totalVendors || 0 }}</mat-card-title>
               </div>
             </mat-card-header>
             <mat-card-actions>
-              <button mat-flat-button color="primary" class="manage-btn" routerLink="/admin/properties">Manage Properties</button>
+              <button mat-flat-button color="primary" class="manage-btn" routerLink="/admin/vendors">Manage Vendors</button>
             </mat-card-actions>
           </mat-card>
 
           <mat-card class="stat-card">
             <mat-card-header>
-              <mat-icon class="stat-icon bookings-icon">book_online</mat-icon>
+              <mat-icon class="stat-icon properties-icon">apartment</mat-icon>
               <div class="stat-info">
-                <mat-card-subtitle>Total Bookings</mat-card-subtitle>
-                <mat-card-title>{{ stats?.totalBookings || 0 }}</mat-card-title>
+                <mat-card-subtitle>Total Listings</mat-card-subtitle>
+                <mat-card-title>{{ stats?.totalListings || 0 }}</mat-card-title>
               </div>
             </mat-card-header>
             <mat-card-actions>
-              <button mat-flat-button color="primary" class="manage-btn" routerLink="/admin/bookings">Manage Bookings</button>
+              <button mat-flat-button color="primary" class="manage-btn" routerLink="/admin/properties">Manage Listings</button>
             </mat-card-actions>
           </mat-card>
+
         </div>
       </div>
 
@@ -101,6 +102,7 @@ import { environment } from '../../../../environments/environment';
       width: 48px;
       margin-right: 16px;
       &.users-icon { color: #2196F3; }
+      &.vendors-icon { color: #9C27B0; }
       &.properties-icon { color: #4CAF50; }
       &.bookings-icon { color: #FF9800; }
     }

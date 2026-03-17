@@ -6,8 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { SpaceService } from '../../../../core/services/space.service';
-import { Space } from '../../../../core/models';
+import { ListingService } from '../../../../core/services/listing.service';
+import { Listing } from '../../../../core/models';
 
 @Component({
   selector: 'app-vendor-space-list',
@@ -16,9 +16,9 @@ import { Space } from '../../../../core/models';
   template: `
     <div class="container section-padding">
       <div class="header d-flex justify-content-between mb-20">
-         <h1>My Listed Spaces</h1>
+         <h1>My Listed Rentals</h1>
          <button mat-flat-button color="primary" routerLink="/vendor/spaces/add">
-            <mat-icon>add</mat-icon> Add New Space
+            <mat-icon>add</mat-icon> List New Item
          </button>
       </div>
 
@@ -26,13 +26,19 @@ import { Space } from '../../../../core/models';
         <mat-card-content>
           <table mat-table [dataSource]="spaces" class="w-100" *ngIf="spaces.length > 0; else noSpaces">
             <ng-container matColumnDef="title">
-              <th mat-header-cell *matHeaderCellDef>Property</th>
-              <td mat-cell *matCellDef="let s"><strong>{{ s.title }}</strong><br><small>{{ s.city }}</small></td>
+              <th mat-header-cell *matHeaderCellDef>Rental Item</th>
+              <td mat-cell *matCellDef="let s">
+                <div class="title-cell">
+                  <strong>{{ s.title }}</strong>
+                  <span class="subcat-label">{{ s.subCategoryName }}</span>
+                </div>
+                <small class="location-small">{{ s.city }}, {{ s.state }}</small>
+              </td>
             </ng-container>
 
             <ng-container matColumnDef="price">
-              <th mat-header-cell *matHeaderCellDef>Rent</th>
-              <td mat-cell *matCellDef="let s">{{ s.rentAmount | currency:'INR':'symbol':'1.0-0' }}/mo</td>
+              <th mat-header-cell *matHeaderCellDef>Price</th>
+              <td mat-cell *matCellDef="let s">{{ s.basePrice | currency:'INR':'symbol':'1.0-0' }}/{{ s.pricingUnit }}</td>
             </ng-container>
 
             <ng-container matColumnDef="status">
@@ -45,9 +51,9 @@ import { Space } from '../../../../core/models';
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let s">
-                 <button mat-icon-button color="primary" [routerLink]="['/vendor/spaces/edit', s.spaceId]" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+                 <button mat-icon-button color="primary" [routerLink]="['/vendor/spaces/edit', s.id]" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
                  <button mat-icon-button (click)="viewImages(s)" matTooltip="Manage Images"><mat-icon>image</mat-icon></button>
-                 <button mat-icon-button color="warn" (click)="deleteSpace(s.spaceId)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+                 <button mat-icon-button color="warn" (click)="deleteListing(s.id)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
               </td>
             </ng-container>
 
@@ -57,7 +63,9 @@ import { Space } from '../../../../core/models';
 
           <ng-template #noSpaces>
              <div class="empty-state">
-                <p>You haven't listed any spaces yet.</p>
+                <mat-icon style="font-size: 48px; width: 48px; height: 48px; color: #cbd5e1; margin-bottom: 15px;">inventory</mat-icon>
+                <p>You haven't listed any items for rent yet.</p>
+                <button mat-stroked-button color="primary" routerLink="/vendor/spaces/add">List Your First Item</button>
              </div>
           </ng-template>
         </mat-card-content>
@@ -66,37 +74,40 @@ import { Space } from '../../../../core/models';
   `,
   styles: [`
     .w-100 { width: 100%; }
+    .title-cell { display: flex; align-items: center; gap: 8px; }
+    .subcat-label { background: #f1f5f9; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; color: #64748b; font-weight: 600; }
+    .location-small { color: #94a3b8; }
     .status-badge { padding: 4px 10px; border-radius: 15px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
     .Active { background: #e8f5e9; color: #2e7d32; }
     .Booked { background: #fff3e0; color: #ef6c00; }
-    .empty-state { text-align: center; padding: 40px; color: #6c757d; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #6c757d; }
     .header { display: flex; align-items: center; justify-content: space-between; }
   `]
 })
 export class VendorSpaceListComponent implements OnInit {
-  spaces: Space[] = [];
+  spaces: Listing[] = [];
   displayedColumns: string[] = ['title', 'price', 'status', 'actions'];
 
-  constructor(private spaceService: SpaceService, private snackBar: MatSnackBar) { }
+  constructor(private listingService: ListingService, private snackBar: MatSnackBar) { }
 
   ngOnInit() {
-    this.loadSpaces();
+    this.loadListings();
   }
 
-  loadSpaces() {
-    this.spaceService.getMySpaces().subscribe(data => this.spaces = data);
+  loadListings() {
+    this.listingService.getMyListings().subscribe(data => this.spaces = data);
   }
 
-  deleteSpace(id: number) {
-    if (confirm('Are you sure you want to delete this space? This action cannot be undone.')) {
-      this.spaceService.deleteSpace(id).subscribe(() => {
-        this.snackBar.open('Space deleted successfully', 'Close', { duration: 3000 });
-        this.loadSpaces();
+  deleteListing(id: number) {
+    if (confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {
+      this.listingService.deleteListing(id).subscribe(() => {
+        this.snackBar.open('Listing deleted successfully', 'Close', { duration: 3000 });
+        this.loadListings();
       });
     }
   }
 
-  viewImages(s: Space) {
+  viewImages(s: Listing) {
     // Implement image management dialog
   }
 }

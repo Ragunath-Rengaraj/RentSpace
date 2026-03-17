@@ -13,7 +13,7 @@ namespace RentalBookingSystem.API.Models
         public int SpaceId { get; set; }
 
         [ForeignKey("SpaceId")]
-        public RentalSpace Space { get; set; } = null!;
+        public Listing Space { get; set; } = null!;
 
         [Required]
         public int CustomerId { get; set; }

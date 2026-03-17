@@ -12,8 +12,8 @@ export class ReviewService {
 
   constructor(private http: HttpClient) {}
 
-  getSpaceReviews(spaceId: number): Observable<Review[]> {
-    return this.http.get<Review[]>(`${this.apiUrl}/space/${spaceId}`);
+  getListingReviews(listingId: number): Observable<Review[]> {
+    return this.http.get<Review[]>(`${this.apiUrl}/listing/${listingId}`);
   }
 
   createReview(reviewData: any): Observable<Review> {

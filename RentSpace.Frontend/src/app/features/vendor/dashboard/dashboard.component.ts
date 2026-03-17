@@ -6,8 +6,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../core/services/auth.service';
-import { SpaceService } from '../../../core/services/space.service';
+import { ListingService } from '../../../core/services/listing.service';
 import { BookingService } from '../../../core/services/booking.service';
+import { Listing } from '../../../core/models';
 
 @Component({
   selector: 'app-vendor-dashboard',
@@ -305,15 +306,15 @@ export class DashboardComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private spaceService: SpaceService,
+    private listingService: ListingService,
     private bookingService: BookingService
   ) { }
 
   ngOnInit() {
     this.userName = this.authService.currentUserValue?.fullName || 'Vendor';
 
-    this.spaceService.getMySpaces().subscribe({
-      next: (spaces) => {
+    this.listingService.getMyListings().subscribe({
+      next: (spaces: Listing[]) => {
         this.totalSpaces = spaces.length;
         this.activeSpaces = spaces.filter(s => s.status === 'Active').length;
       }

@@ -39,7 +39,7 @@ import { Booking, BookingStatus } from '../../../core/models';
           <table mat-table [dataSource]="bookings" class="w-100" *ngIf="bookings.length > 0; else noBookings">
             <ng-container matColumnDef="space">
               <th mat-header-cell *matHeaderCellDef>Property</th>
-              <td mat-cell *matCellDef="let b">{{ b.spaceTitle }}<br><small>{{ b.spaceCity }}</small></td>
+              <td mat-cell *matCellDef="let b">{{ b.listingTitle }}<br><small>{{ b.listingCity }}</small></td>
             </ng-container>
 
             <ng-container matColumnDef="customer">
@@ -53,8 +53,20 @@ import { Booking, BookingStatus } from '../../../core/models';
             <ng-container matColumnDef="dates">
               <th mat-header-cell *matHeaderCellDef>Lease Dates</th>
               <td mat-cell *matCellDef="let b">
-                In: {{ b.moveInDate | date:'mediumDate' }}<br>
-                Out: {{ b.moveOutDate ? (b.moveOutDate | date:'mediumDate') : 'Open' }}
+                <div class="date-info">
+                  <div class="date-row">
+                    <mat-icon class="inline-icon">calendar_today</mat-icon>
+                    <span>{{ b.moveInDate | date:'dd-MMM-yyyy' }}</span>
+                  </div>
+                  <div class="time-row" *ngIf="isHourly(b)">
+                    <mat-icon class="inline-icon">schedule</mat-icon>
+                    <span>{{ b.moveInDate | date:'hh:mm a' }} – {{ b.moveOutDate | date:'hh:mm a' }}</span>
+                  </div>
+                  <div class="range-row" *ngIf="!isHourly(b)">
+                    <small class="text-muted">In: {{ b.moveInDate | date:'shortDate' }}</small><br>
+                    <small class="text-muted">Out: {{ b.moveOutDate ? (b.moveOutDate | date:'shortDate') : 'Open' }}</small>
+                  </div>
+                </div>
               </td>
             </ng-container>
 
@@ -86,6 +98,28 @@ import { Booking, BookingStatus } from '../../../core/models';
     .w-100 { width: 100%; }
     .status-select { width: 140px; font-size: 0.85rem; }
     .empty-state { text-align: center; padding: 40px; color: #6c757d; }
+    
+    .date-info { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 4px; 
+      padding: 8px 0;
+    }
+    .date-row, .time-row { 
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+      font-weight: 500;
+      color: #1e293b;
+    }
+    .time-row { color: var(--primary-color); }
+    .inline-icon { 
+      font-size: 18px; 
+      width: 18px; 
+      height: 18px; 
+      color: #64748b; 
+    }
+    .text-muted { color: #64748b; }
   `]
 })
 export class VendorBookingsComponent implements OnInit {
@@ -94,10 +128,8 @@ export class VendorBookingsComponent implements OnInit {
 
   public bookings: Booking[] = [];
   public statuses: BookingStatus[] = [
-    BookingStatus.Pending,
     BookingStatus.Confirmed,
-    BookingStatus.Cancelled,
-    BookingStatus.Completed
+    BookingStatus.Cancelled
   ];
   public displayedColumns: string[] = ['space', 'customer', 'dates', 'status'];
 
@@ -116,5 +148,18 @@ export class VendorBookingsComponent implements OnInit {
       this.snk.open('Status updated', 'Close', { duration: 2000 });
       this.loadBookings();
     });
+  }
+
+  public isHourly(b: Booking): boolean {
+    if (!b.moveInDate || !b.moveOutDate) return false;
+    const start = new Date(b.moveInDate);
+    const end = new Date(b.moveOutDate);
+    
+    // Check if it's the same day and short duration (heuristic for hourly)
+    // Or if the duration is not exactly multiples of 24h
+    const durationMs = end.getTime() - start.getTime();
+    const durationHours = durationMs / (1000 * 60 * 60);
+    
+    return durationHours < 24 && start.toDateString() === end.toDateString();
   }
 }

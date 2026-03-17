@@ -8,9 +8,9 @@ export const roleGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   const expectedRoles = route.data['roles'] as Array<UserRole>;
-  const userRole = authService.userRole;
+  const userRole = authService.userRole?.toString().toLowerCase();
 
-  if (authService.isLoggedIn && expectedRoles.includes(userRole!)) {
+  if (authService.isLoggedIn && expectedRoles.some(role => role.toLowerCase() === userRole)) {
     return true;
   }
 

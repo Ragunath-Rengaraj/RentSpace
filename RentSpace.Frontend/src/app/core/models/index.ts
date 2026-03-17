@@ -21,12 +21,17 @@ export interface AuthResponse {
     token: string;
 }
 
-export enum SpaceCategory {
-    House = 'House',
-    Apartment = 'Apartment',
-    Office = 'Office',
-    Warehouse = 'Warehouse',
-    Shop = 'Shop'
+export interface Category {
+    id: number;
+    name: string;
+    iconUrl: string;
+}
+
+export interface SubCategory {
+    id: number;
+    categoryId: number;
+    name: string;
+    pricingUnit: string;
 }
 
 export enum FurnishingStatus {
@@ -48,15 +53,17 @@ export interface SpaceImage {
     isPrimary: boolean;
 }
 
-export interface Space {
-    spaceId: number;
+export interface Listing {
+    id: number;
     vendorId: number;
     vendorName: string;
     vendorPhone: string;
     title: string;
     description: string;
-    category: SpaceCategory;
-    rentAmount: number;
+    subCategoryId: number;
+    subCategoryName: string;
+    pricingUnit: string;
+    basePrice: number;
     primaryImageUrl?: string;
     depositAmount: number;
     address: string;
@@ -67,11 +74,7 @@ export interface Space {
     longitude?: number;
     availableFrom: string;
     availableUntil?: string;
-    maxOccupants: number;
-    areaSqFt: number;
-    furnishing: FurnishingStatus;
-    parkingAvailable: boolean;
-    petFriendly: boolean;
+    dynamicAttributes: Record<string, any>;
     status: SpaceStatus;
     createdAt: string;
     updatedAt: string;
@@ -90,9 +93,9 @@ export enum BookingStatus {
 
 export interface Booking {
     bookingId: number;
-    spaceId: number;
-    spaceTitle: string;
-    spaceCity: string;
+    listingId: number;
+    listingTitle: string;
+    listingCity: string;
     customerId: number;
     customerName: string;
     customerPhone: string;
@@ -104,11 +107,13 @@ export interface Booking {
     totalAmount: number;
     status: BookingStatus;
     specialRequests?: string;
+    pricingUnit: string;
+    subCategoryName: string;
 }
 
 export interface Review {
     reviewId: number;
-    spaceId: number;
+    listingId: number;
     customerId: number;
     customerName: string;
     rating: number;

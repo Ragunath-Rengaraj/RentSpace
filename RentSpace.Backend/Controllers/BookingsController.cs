@@ -32,6 +32,7 @@ namespace RentalBookingSystem.API.Controllers
 
             var bookings = await _context.Bookings
                 .Include(b => b.Space)
+                    .ThenInclude(s => s.SubCategory)
                 .Include(b => b.Customer)
                 .Where(b => b.CustomerId == customerId)
                 .OrderByDescending(b => b.BookingDate)
@@ -48,6 +49,7 @@ namespace RentalBookingSystem.API.Controllers
 
             var bookings = await _context.Bookings
                 .Include(b => b.Space)
+                    .ThenInclude(s => s.SubCategory)
                 .Include(b => b.Customer)
                 .Where(b => b.Space.VendorId == vendorId)
                 .OrderByDescending(b => b.BookingDate)
@@ -56,24 +58,107 @@ namespace RentalBookingSystem.API.Controllers
             return Ok(_mapper.Map<List<BookingDto>>(bookings));
         }
 
+        [HttpGet("listing/{listingId}/booked-slots")]
+        public async Task<ActionResult<IEnumerable<BookedSlotDto>>> GetBookedSlots(int listingId, [FromQuery] DateTime date)
+        {
+            // Broaden window to +/- 1 day to account for potential timezone overlaps 
+            // the frontend will do the final precise filtering.
+            var targetDateStart = date.Date.AddDays(-1);
+            var targetDateEnd = date.Date.AddDays(2);
+
+            var bookedSlots = await _context.Bookings
+                .Where(b => b.SpaceId == listingId && 
+                            b.Status != BookingStatus.Cancelled &&
+                            b.MoveInDate < targetDateEnd && 
+                            (b.MoveOutDate == null || b.MoveOutDate > targetDateStart))
+                .Select(b => new BookedSlotDto
+                {
+                    MoveInDate = b.MoveInDate,
+                    MoveOutDate = b.MoveOutDate
+                })
+                .ToListAsync();
+
+            return Ok(bookedSlots);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Customer")]
         public async Task<ActionResult<BookingDto>> CreateBooking(CreateBookingDto createDto)
         {
             var customerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-            var space = await _context.RentalSpaces.FindAsync(createDto.SpaceId);
+            var space = await _context.Listings
+                .Include(s => s.SubCategory)
+                .FirstOrDefaultAsync(s => s.Id == createDto.ListingId);
+
             if (space == null || space.Status != SpaceStatus.Active)
             {
-                return BadRequest(new { message = "Space is not available for booking." });
+                return BadRequest(new { message = "Listing is not available for booking." });
             }
 
-            // Simple total amount calculation based on rent + deposit
-            var totalAmount = space.RentAmount + space.DepositAmount; 
+            // 1. Dynamic Date Validation
+            var today = DateTime.UtcNow.Date;
+            bool isHourly = space.SubCategory.PricingUnit?.ToLower() == "hour";
+            DateTime maxDate;
+            string rangeMsg;
+
+            if (isHourly)
+            {
+                maxDate = today.AddDays(7);
+                rangeMsg = "tomorrow to the next 7 days";
+                
+                if (createDto.MoveInDate.Date <= today) // Must be at least tomorrow
+                {
+                    return BadRequest(new { message = $"Bookings are only allowed from {rangeMsg}." });
+                }
+            }
+            else
+            {
+                maxDate = today.AddMonths(6);
+                rangeMsg = "today to the next 6 months";
+            }
+
+            if (createDto.MoveInDate.Date < today || createDto.MoveInDate.Date > maxDate)
+            {
+                return BadRequest(new { message = $"Bookings are only allowed from {rangeMsg}." });
+            }
+
+            decimal totalAmount = 0;
+
+            if (isHourly)
+            {
+                if (!createDto.MoveOutDate.HasValue || createDto.MoveOutDate <= createDto.MoveInDate)
+                {
+                    return BadRequest(new { message = "Invalid time slot selection." });
+                }
+
+                // 2. Overlap Check for Hourly Listings
+                var hasOverlap = await _context.Bookings
+                    .AnyAsync(b => b.SpaceId == createDto.ListingId &&
+                                    b.Status != BookingStatus.Cancelled &&
+                                    ((createDto.MoveInDate >= b.MoveInDate && createDto.MoveInDate < b.MoveOutDate) ||
+                                     (createDto.MoveOutDate > b.MoveInDate && createDto.MoveOutDate <= b.MoveOutDate) ||
+                                     (createDto.MoveInDate <= b.MoveInDate && createDto.MoveOutDate >= b.MoveOutDate)));
+
+                if (hasOverlap)
+                {
+                    return BadRequest(new { message = "The selected time slot is already booked." });
+                }
+
+                // 3. Calculate Total Amount for Hourly
+                var duration = (createDto.MoveOutDate.Value - createDto.MoveInDate).TotalHours;
+                totalAmount = (decimal)duration * space.BasePrice;
+            }
+            else
+            {
+                // For daily/monthly, mark as booked globally for simplicity (existing logic)
+                totalAmount = space.BasePrice + space.DepositAmount;
+                space.Status = SpaceStatus.Booked;
+            }
 
             var booking = new Booking
             {
-                SpaceId = createDto.SpaceId,
+                SpaceId = createDto.ListingId,
                 CustomerId = customerId,
                 MoveInDate = createDto.MoveInDate,
                 MoveOutDate = createDto.MoveOutDate,
@@ -82,8 +167,6 @@ namespace RentalBookingSystem.API.Controllers
                 Status = BookingStatus.Pending
             };
 
-            space.Status = SpaceStatus.Booked; // Mark space as booked
-            
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
 
@@ -128,6 +211,29 @@ namespace RentalBookingSystem.API.Controllers
 
             await _context.SaveChangesAsync();
             return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Customer")]
+        public async Task<IActionResult> DeleteBooking(int id)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var booking = await _context.Bookings
+                .Include(b => b.Space)
+                .FirstOrDefaultAsync(b => b.BookingId == id && b.CustomerId == userId);
+
+            if (booking == null) return NotFound();
+
+            // If the booking is active (Pending or Confirmed), free up the space
+            if (booking.Status == BookingStatus.Pending || booking.Status == BookingStatus.Confirmed)
+            {
+                booking.Space.Status = SpaceStatus.Active;
+            }
+
+            _context.Bookings.Remove(booking);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Booking deleted successfully." });
         }
     }
 }

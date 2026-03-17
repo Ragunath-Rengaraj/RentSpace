@@ -1,0 +1,165 @@
+﻿
+> rental-booking-system.frontend@0.0.0 build
+> ng build
+
+node.exe : - 
+Building...
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (- Building...   
+ :String) [], Remot    
+eException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+
+Initial chunk files   | Names                  |  Raw size | Estimated transfer size
+chunk-JTIHKQGV.js     | -                      | 335.93 kB |                80.43 kB
+main-W6F6GWE7.js      | main                   |  95.38 kB |                25.28 kB
+styles-4WSI6ET2.css   | styles                 |  86.16 kB |                 8.36 kB
+chunk-ULA2NVED.js     | -                      |  72.00 kB |                17.75 kB
+chunk-BKDZHLKC.js     | -                      |  43.46 kB |                 9.50 kB
+polyfills-FFHMD2TL.js | polyfills              |  33.71 kB |                11.02 kB
+chunk-D34DUGJY.js     | -                      |  14.63 kB |                 4.03 kB
+chunk-VWE7HN2T.js     | -                      |  12.63 kB |                 3.34 kB
+chunk-XYGITMOX.js     | -                      |   1.41 kB |               531 bytes
+chunk-NBIPH26U.js     | -                      |   1.33 kB |               501 bytes
+chunk-SU2NSUOZ.js     | -                      | 507 bytes |               507 bytes
+
+                      | Initial total          | 697.14 kB |               161.21 kB
+
+Lazy chunk files      | Names                  |  Raw size | Estimated transfer size
+chunk-QPZMRLIF.js     | space-detail-component |  93.65 kB |                19.40 kB
+chunk-3FAEASO5.js     | -                      |  75.49 kB |                10.15 kB
+chunk-FHQSTGS2.js     | -                      |  71.55 kB |                 7.68 kB
+chunk-VDUVUSF6.js     | space-list-component   |  51.08 kB |                11.27 kB
+chunk-GVS7OPTA.js     | space-form-component   |  41.70 kB |                 8.20 kB
+chunk-ZFASBP6H.js     | -                      |  36.65 kB |                 7.45 kB
+chunk-46EGRZKK.js     | -                      |  36.54 kB |                 7.58 kB
+chunk-DNBZO54A.js     | users-component        |  28.22 kB |                 5.53 kB
+chunk-KL3Y62FU.js     | -                      |  23.60 kB |                 6.41 kB
+chunk-O637R27H.js     | -                      |  11.48 kB |                 2.33 kB
+chunk-5KHRN6IX.js     | register-component     |   9.80 kB |                 2.73 kB
+chunk-V4SSPJSC.js     | -                      |   8.88 kB |                 1.78 kB
+chunk-NU37ZYAN.js     | dashboard-component    |   8.24 kB |                 2.36 kB
+chunk-WS623AZ3.js     | home-component         |   8.11 kB |                 2.62 kB
+chunk-QF63USEM.js     | dashboard-component    |   7.59 kB |                 2.19 kB
+...and 12 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation failed. [6.334 seconds]
+
+Γû▓ [WARNING] bundle 
+initial exceeded 
+maximum budget. Budget 
+500.00 kB was not met 
+by 197.14 kB with a 
+total of 697.14 kB.
+
+
+Γû▓ [WARNING] angular:s
+tyles/component:scss;1d
+662190b069337df15d410e1
+f82a324debc8b272848dcd0
+69cd5a17d89096a4;C:/Use
+rs/Asus/OneDrive/Deskto
+p/RentSpace/RentSpace.F
+rontend/src/app/feature
+s/auth/register/registe
+r.component.ts 
+exceeded maximum 
+budget. Budget 2.00 kB 
+was not met by 168 
+bytes with a total of 
+2.16 kB.
+
+
+Γû▓ [WARNING] angular:s
+tyles/component:scss;96
+e2f2139a18beb1e76e2e65c
+c9b3df23ffc5b55d23d9c3d
+2024dd323036ab6a;C:/Use
+rs/Asus/OneDrive/Deskto
+p/RentSpace/RentSpace.F
+rontend/src/app/feature
+s/spaces/space-detail/s
+pace-detail.component.t
+s exceeded maximum 
+budget. Budget 2.00 kB 
+was not met by 2.23 kB 
+with a total of 4.23 
+kB.
+
+
+Γû▓ [WARNING] angular:s
+tyles/component:scss;fa
+87c08cd82b8bb78148ef1b1
+2aeddbac8a6b9e1fcbc53af
+06abc20a895e1185;C:/Use
+rs/Asus/OneDrive/Deskto
+p/RentSpace/RentSpace.F
+rontend/src/app/feature
+s/customer/dashboard/da
+shboard.component.ts 
+exceeded maximum 
+budget. Budget 2.00 kB 
+was not met by 644 
+bytes with a total of 
+2.63 kB.
+
+
+Γû▓ [WARNING] angular:s
+tyles/component:scss;bc
+ca151f0aaabf8996f968a99
+dd42df78e6a6b1872087ce5
+dc615e40cf650ba1;C:/Use
+rs/Asus/OneDrive/Deskto
+p/RentSpace/RentSpace.F
+rontend/src/app/feature
+s/vendor/dashboard/dash
+board.component.ts 
+exceeded maximum 
+budget. Budget 2.00 kB 
+was not met by 535 
+bytes with a total of 
+2.52 kB.
+
+
+Γû▓ [WARNING] src/app/f
+eatures/vendor/space-ma
+nagement/space-form/spa
+ce-form.component.css 
+exceeded maximum 
+budget. Budget 2.00 kB 
+was not met by 513 
+bytes with a total of 
+2.50 kB.
+
+
+X [ERROR] angular:style
+s/component:scss;96e2f2
+139a18beb1e76e2e65cc9b3
+df23ffc5b55d23d9c3d2024
+dd323036ab6a;C:/Users/A
+sus/OneDrive/Desktop/Re
+ntSpace/RentSpace.Front
+end/src/app/features/sp
+aces/space-detail/space
+-detail.component.ts 
+exceeded maximum 
+budget. Budget 4.00 kB 
+was not met by 238 
+bytes with a total of 
+4.23 kB.
+
+

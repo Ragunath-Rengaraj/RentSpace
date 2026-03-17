@@ -7,9 +7,9 @@ namespace RentalBookingSystem.API.DTOs
     public class BookingDto
     {
         public int BookingId { get; set; }
-        public int SpaceId { get; set; }
-        public string SpaceTitle { get; set; } = string.Empty;
-        public string SpaceCity { get; set; } = string.Empty;
+        public int ListingId { get; set; }
+        public string ListingTitle { get; set; } = string.Empty;
+        public string ListingCity { get; set; } = string.Empty;
         public int CustomerId { get; set; }
         public string CustomerName { get; set; } = string.Empty;
         public string CustomerPhone { get; set; } = string.Empty;
@@ -21,12 +21,14 @@ namespace RentalBookingSystem.API.DTOs
         public decimal TotalAmount { get; set; }
         public BookingStatus Status { get; set; }
         public string? SpecialRequests { get; set; }
+        public string PricingUnit { get; set; } = string.Empty;
+        public string SubCategoryName { get; set; } = string.Empty;
     }
 
     public class CreateBookingDto
     {
         [Required]
-        public int SpaceId { get; set; }
+        public int ListingId { get; set; }
         [Required]
         public DateTime MoveInDate { get; set; }
         public DateTime? MoveOutDate { get; set; }
@@ -37,5 +39,11 @@ namespace RentalBookingSystem.API.DTOs
     {
         [Required]
         public BookingStatus Status { get; set; }
+    }
+
+    public class BookedSlotDto
+    {
+        public DateTime MoveInDate { get; set; }
+        public DateTime? MoveOutDate { get; set; }
     }
 }

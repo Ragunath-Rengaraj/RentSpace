@@ -60,12 +60,7 @@ namespace RentalBookingSystem.API.Controllers
             }
             catch (Exception ex)
             {
-                // Log full exception
-                Console.WriteLine($"Register Error: {ex.Message}");
-                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
-                if (ex.InnerException != null)
-                    Console.WriteLine($"Inner Exception: {ex.InnerException.Message}");
-
+                // Unhandled exception caught by global handler or logged here if needed without Console.WriteLine
                 return StatusCode(500, new { message = "Registration failed. " + (ex.InnerException?.Message ?? ex.Message) });
             }
         }

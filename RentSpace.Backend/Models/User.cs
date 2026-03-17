@@ -33,7 +33,7 @@ namespace RentalBookingSystem.API.Models
 
         public bool IsActive { get; set; } = true;
 
-        public ICollection<RentalSpace> RentalSpaces { get; set; } = new List<RentalSpace>();
+        public ICollection<Listing> Listings { get; set; } = new List<Listing>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
     }

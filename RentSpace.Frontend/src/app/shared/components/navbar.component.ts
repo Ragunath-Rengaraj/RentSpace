@@ -32,7 +32,8 @@ import { AuthResponse } from '../../core/models';
             <ng-container *ngIf="authService.isAdmin">
               <a mat-button routerLink="/admin/dashboard">Dashboard</a>
               <a mat-button routerLink="/admin/users">Users</a>
-              <a mat-button routerLink="/admin/properties">Properties</a>
+              <a mat-button routerLink="/admin/vendors">Vendors</a>
+              <a mat-button routerLink="/admin/properties">Listings</a>
               <a mat-button routerLink="/admin/bookings">Bookings</a>
             </ng-container>
 
@@ -78,11 +79,11 @@ import { AuthResponse } from '../../core/models';
   styles: [`
     .navbar {
       background: var(--primary-color) !important;
-      height: 70px;
+      height: 80px;
       position: sticky;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }
     .nav-container {
       display: flex;

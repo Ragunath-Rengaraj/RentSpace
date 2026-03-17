@@ -8,7 +8,9 @@ namespace RentalBookingSystem.API.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<User> Users { get; set; }
-        public DbSet<RentalSpace> RentalSpaces { get; set; }
+        public DbSet<Listing> Listings { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<SubCategory> SubCategories { get; set; }
         public DbSet<SpaceImage> SpaceImages { get; set; }
         public DbSet<SpaceAmenity> SpaceAmenities { get; set; }
         public DbSet<Booking> Bookings { get; set; }
@@ -28,21 +30,42 @@ namespace RentalBookingSystem.API.Data
                 entity.Property(u => u.CreatedAt).HasColumnType("datetime").HasDefaultValueSql("CURRENT_TIMESTAMP");
             });
 
-            // RentalSpace
-            modelBuilder.Entity<RentalSpace>(entity =>
+            // Category
+            modelBuilder.Entity<Category>(entity =>
             {
-                entity.HasKey(s => s.SpaceId);
-                entity.Property(s => s.RentAmount).HasColumnType("decimal(10,2)");
+                entity.HasKey(c => c.Id);
+                entity.Property(c => c.IsActive).HasDefaultValue(true);
+            });
+
+            // SubCategory
+            modelBuilder.Entity<SubCategory>(entity =>
+            {
+                entity.HasKey(sc => sc.Id);
+                entity.HasOne(sc => sc.Category)
+                      .WithMany(c => c.SubCategories)
+                      .HasForeignKey(sc => sc.CategoryId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Listing
+            modelBuilder.Entity<Listing>(entity =>
+            {
+                entity.HasKey(s => s.Id);
+                entity.Property(s => s.BasePrice).HasColumnType("decimal(10,2)");
                 entity.Property(s => s.DepositAmount).HasColumnType("decimal(10,2)");
-                entity.Property(s => s.AreaSqFt).HasColumnType("decimal(10,2)");
                 entity.Property(s => s.Status).HasDefaultValue(SpaceStatus.Active);
                 entity.Property(s => s.CreatedAt).HasColumnType("datetime").HasDefaultValueSql("CURRENT_TIMESTAMP");
                 entity.Property(s => s.UpdatedAt).HasColumnType("datetime").HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                 entity.HasOne(s => s.Vendor)
-                      .WithMany(u => u.RentalSpaces)
+                      .WithMany(u => u.Listings)
                       .HasForeignKey(s => s.VendorId)
                       .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(s => s.SubCategory)
+                      .WithMany(sc => sc.Listings)
+                      .HasForeignKey(s => s.SubCategoryId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
 
             // SpaceImage

@@ -197,12 +197,12 @@ export class LoginComponent {
         this.snackBar.open('Login Successful!', 'Close', { duration: 3000 });
 
         if (this.returnUrl === '/') {
-          const role = this.authService.userRole;
-          if (role === UserRole.Admin) {
+          const role = this.authService.userRole?.toString();
+          if (role?.toLowerCase() === UserRole.Admin.toLowerCase()) {
             this.router.navigate(['/admin/dashboard']);
-          } else if (role === UserRole.Vendor) {
+          } else if (role?.toLowerCase() === UserRole.Vendor.toLowerCase()) {
             this.router.navigate(['/vendor/dashboard']);
-          } else if (role === UserRole.Customer) {
+          } else if (role?.toLowerCase() === UserRole.Customer.toLowerCase()) {
             this.router.navigate(['/customer/dashboard']);
           } else {
             this.router.navigate(['/']);

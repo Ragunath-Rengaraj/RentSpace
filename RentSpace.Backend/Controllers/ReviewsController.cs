@@ -23,12 +23,12 @@ namespace RentalBookingSystem.API.Controllers
             _mapper = mapper;
         }
 
-        [HttpGet("space/{spaceId}")]
-        public async Task<ActionResult<IEnumerable<ReviewDto>>> GetSpaceReviews(int spaceId)
+        [HttpGet("listing/{listingId}")]
+        public async Task<ActionResult<IEnumerable<ReviewDto>>> GetListingReviews(int listingId)
         {
             var reviews = await _context.Reviews
                 .Include(r => r.Customer)
-                .Where(r => r.SpaceId == spaceId)
+                .Where(r => r.SpaceId == listingId)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
@@ -41,21 +41,21 @@ namespace RentalBookingSystem.API.Controllers
         {
             var customerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-            // Check if customer has a completed booking for this space
+            // Check if customer has a completed booking for this listing
             var hasBooking = await _context.Bookings
-                .AnyAsync(b => b.SpaceId == createDto.SpaceId && b.CustomerId == customerId && b.Status == BookingStatus.Completed);
+                .AnyAsync(b => b.SpaceId == createDto.ListingId && b.CustomerId == customerId && b.Status == BookingStatus.Completed);
 
             if (!hasBooking)
             {
-                return BadRequest("You can only review a space after a completed booking.");
+                return BadRequest("You can only review a listing after a completed booking.");
             }
 
             var existingReview = await _context.Reviews
-                .AnyAsync(r => r.SpaceId == createDto.SpaceId && r.CustomerId == customerId);
+                .AnyAsync(r => r.SpaceId == createDto.ListingId && r.CustomerId == customerId);
 
             if (existingReview)
             {
-                return BadRequest("You have already reviewed this space.");
+                return BadRequest("You have already reviewed this listing.");
             }
 
             var review = _mapper.Map<Review>(createDto);
@@ -64,7 +64,7 @@ namespace RentalBookingSystem.API.Controllers
             _context.Reviews.Add(review);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetSpaceReviews), new { spaceId = review.SpaceId }, _mapper.Map<ReviewDto>(review));
+            return CreatedAtAction(nameof(GetListingReviews), new { listingId = review.SpaceId }, _mapper.Map<ReviewDto>(review));
         }
     }
 }

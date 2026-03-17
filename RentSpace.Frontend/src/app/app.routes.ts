@@ -12,7 +12,7 @@ export const routes: Routes = [
         path: 'spaces',
         children: [
             { path: '', loadComponent: () => import('./features/spaces/space-list/space-list.component').then(m => m.SpaceListComponent) },
-            { path: ':id', loadComponent: () => import('./features/spaces/space-detail/space-detail.component').then(m => m.SpaceDetailComponent) }
+            { path: ':id', loadComponent: () => import('./features/spaces/space-detail/listing-detail.component').then(m => m.ListingDetailComponent) }
         ]
     },
 
@@ -46,6 +46,7 @@ export const routes: Routes = [
         children: [
             { path: 'dashboard', loadComponent: () => import('./features/admin/dashboard/dashboard.component').then(m => m.AdminDashboardComponent) },
             { path: 'users', loadComponent: () => import('./features/admin/users/users.component').then(m => m.AdminUsersComponent) },
+            { path: 'vendors', loadComponent: () => import('./features/admin/vendors/vendors.component').then(m => m.AdminVendorsComponent) },
             { path: 'properties', loadComponent: () => import('./features/admin/properties/properties.component').then(m => m.AdminPropertiesComponent) },
             { path: 'bookings', loadComponent: () => import('./features/admin/bookings/bookings.component').then(m => m.AdminBookingsComponent) }
         ]

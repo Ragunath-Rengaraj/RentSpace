@@ -1,0 +1,34 @@
+# .gitignore for RentSpace Project
+
+# IDEs and Editors
+.vs/
+.vscode/
+*.swp
+*.lock
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Build Results
+[Bb]in/
+[Oo]bj/
+[Rr]elease/
+[Dd]ebug/
+
+# Angular Build Results
+/RentSpace.Frontend/dist/
+/RentSpace.Frontend/.angular/
+/RentSpace.Frontend/node_modules/
+/RentSpace.Frontend/npm-debug.log
+/RentSpace.Frontend/yarn-error.log
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
