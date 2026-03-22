@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { Observable } from 'rxjs';
 import { AuthResponse } from '../../core/models';
 
@@ -25,6 +26,10 @@ import { AuthResponse } from '../../core/models';
         <span class="spacer"></span>
 
         <div class="nav-links">
+          <button mat-icon-button (click)="themeService.toggleTheme()" class="theme-toggle" aria-label="Toggle theme">
+            <mat-icon>{{ (themeService.isDarkMode$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          </button>
+
           <a mat-button routerLink="/spaces" *ngIf="!authService.isVendor && !authService.isAdmin">Browse Spaces</a>
 
           <ng-container *ngIf="currentUser$ | async as user; else guestLinks">
@@ -78,12 +83,13 @@ import { AuthResponse } from '../../core/models';
   `,
   styles: [`
     .navbar {
-      background: var(--primary-color) !important;
+      background: var(--header-bg) !important;
       height: 80px;
       position: sticky;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
     }
     .nav-container {
       display: flex;
@@ -124,7 +130,7 @@ import { AuthResponse } from '../../core/models';
 export class NavbarComponent {
   currentUser$: Observable<AuthResponse | null>;
 
-  constructor(public authService: AuthService) {
+  constructor(public authService: AuthService, public themeService: ThemeService) {
     this.currentUser$ = this.authService.currentUser$;
   }
 

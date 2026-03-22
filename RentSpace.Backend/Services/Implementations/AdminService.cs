@@ -23,41 +23,41 @@ namespace RentalBookingSystem.API.Services.Implementations
         {
             return await _context.Users
                 .AsNoTracking()
-                .Select(u => new UserAdminDto
+                .Select(user => new UserAdminDto
                 {
-                    UserId = u.UserId,
-                    FullName = u.FullName ?? string.Empty,
-                    Email = u.Email ?? string.Empty,
-                    PhoneNumber = u.PhoneNumber ?? string.Empty,
-                    Role = u.Role ?? string.Empty,
-                    CreatedAt = u.CreatedAt,
-                    IsActive = u.IsActive
+                    UserId = user.UserId,
+                    FullName = user.FullName ?? string.Empty,
+                    Email = user.Email ?? string.Empty,
+                    PhoneNumber = user.PhoneNumber ?? string.Empty,
+                    Role = user.Role ?? string.Empty,
+                    CreatedAt = user.CreatedAt,
+                    IsActive = user.IsActive
                 })
                 .ToListAsync();
         }
 
         public async Task<bool> DeleteUserAsync(int userId)
         {
-            var user = await _context.Users.FindAsync(userId);
-            if (user == null) 
+            var userToRemove = await _context.Users.FindAsync(userId);
+            if (userToRemove == null) 
             {
                 return false;
             }
 
-            _context.Users.Remove(user);
+            _context.Users.Remove(userToRemove);
             await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> UpdateUserStatusAsync(int userId, bool isActive)
         {
-            var user = await _context.Users.FindAsync(userId);
-            if (user == null) 
+            var targetUser = await _context.Users.FindAsync(userId);
+            if (targetUser == null) 
             {
                 return false;
             }
 
-            user.IsActive = isActive;
+            targetUser.IsActive = isActive;
             await _context.SaveChangesAsync();
             return true;
         }
@@ -66,30 +66,30 @@ namespace RentalBookingSystem.API.Services.Implementations
         {
             return await _context.Listings
                 .AsNoTracking()
-                .Include(p => p.SubCategory)
-                .Select(p => new ListingAdminDto
+                .Include(l => l.SubCategory)
+                .Select(listing => new ListingAdminDto
                 {
-                    ListingId = p.Id,
-                    Title = p.Title ?? string.Empty,
-                    SubCategory = p.SubCategory != null ? p.SubCategory.Name : string.Empty,
-                    BasePrice = p.BasePrice,
-                    Status = p.Status.ToString() ?? string.Empty,
-                    VendorName = p.Vendor != null ? (p.Vendor.FullName ?? string.Empty) : string.Empty,
-                    VendorEmail = p.Vendor != null ? (p.Vendor.Email ?? string.Empty) : string.Empty,
-                    CreatedAt = p.CreatedAt
+                    ListingId = listing.Id,
+                    Title = listing.Title ?? string.Empty,
+                    SubCategory = listing.SubCategory != null ? listing.SubCategory.Name : string.Empty,
+                    BasePrice = listing.BasePrice,
+                    Status = listing.Status.ToString() ?? string.Empty,
+                    VendorName = listing.Vendor != null ? (listing.Vendor.FullName ?? string.Empty) : string.Empty,
+                    VendorEmail = listing.Vendor != null ? (listing.Vendor.Email ?? string.Empty) : string.Empty,
+                    CreatedAt = listing.CreatedAt
                 })
                 .ToListAsync();
         }
 
         public async Task<bool> DeleteListingAsync(int listingId)
         {
-            var property = await _context.Listings.FindAsync(listingId);
-            if (property == null) 
+            var listingToDelete = await _context.Listings.FindAsync(listingId);
+            if (listingToDelete == null) 
             {
                 return false;
             }
 
-            _context.Listings.Remove(property);
+            _context.Listings.Remove(listingToDelete);
             await _context.SaveChangesAsync();
             return true;
         }
@@ -100,43 +100,44 @@ namespace RentalBookingSystem.API.Services.Implementations
                 .AsNoTracking()
                 .Include(b => b.Customer)
                 .Include(b => b.Space)
-                .Select(b => new BookingAdminDto
+                .Select(booking => new BookingAdminDto
                 {
-                    BookingId = b.BookingId,
-                    CustomerName = b.Customer != null ? (b.Customer.FullName ?? string.Empty) : string.Empty,
-                    CustomerEmail = b.Customer != null ? (b.Customer.Email ?? string.Empty) : string.Empty,
-                    ListingTitle = b.Space != null ? (b.Space.Title ?? string.Empty) : string.Empty,
-                    MoveInDate = b.MoveInDate,
-                    Status = b.Status.ToString() ?? string.Empty,
-                    CreatedAt = b.CreatedAt
+                    BookingId = booking.BookingId,
+                    CustomerName = booking.Customer != null ? (booking.Customer.FullName ?? string.Empty) : string.Empty,
+                    CustomerEmail = booking.Customer != null ? (booking.Customer.Email ?? string.Empty) : string.Empty,
+                    ListingTitle = booking.Space != null ? (booking.Space.Title ?? string.Empty) : string.Empty,
+                    MoveInDate = booking.MoveInDate,
+                    Status = booking.Status.ToString() ?? string.Empty,
+                    CreatedAt = booking.CreatedAt
                 })
                 .ToListAsync();
         }
 
         public async Task<bool> CancelBookingAsync(int bookingId)
         {
-            var booking = await _context.Bookings.FindAsync(bookingId);
-            if (booking == null) 
+            var bookingRecord = await _context.Bookings.FindAsync(bookingId);
+            if (bookingRecord == null) 
             {
                 return false;
             }
 
-            // In a real application, we might update the status to Cancelled rather than hard delete.
-            _context.Bookings.Remove(booking); 
+            // TODO: In a real-world scenario, we should prioritize soft-deletes (status = Cancelled)
+            // instead of hard-deleting the record from the database.
+            _context.Bookings.Remove(bookingRecord); 
             await _context.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> UpdateUserAsync(int userId, UserAdminDto userDto)
+        public async Task<bool> UpdateUserAsync(int userId, UserAdminDto updatedUserData)
         {
-            var user = await _context.Users.FindAsync(userId);
-            if (user == null) return false;
+            var existingUser = await _context.Users.FindAsync(userId);
+            if (existingUser == null) return false;
 
-            user.FullName = userDto.FullName;
-            user.Email = userDto.Email;
-            user.PhoneNumber = userDto.PhoneNumber;
-            user.Role = userDto.Role;
-            user.IsActive = userDto.IsActive;
+            existingUser.FullName = updatedUserData.FullName;
+            existingUser.Email = updatedUserData.Email;
+            existingUser.PhoneNumber = updatedUserData.PhoneNumber;
+            existingUser.Role = updatedUserData.Role;
+            existingUser.IsActive = updatedUserData.IsActive;
 
             await _context.SaveChangesAsync();
             return true;
@@ -147,46 +148,51 @@ namespace RentalBookingSystem.API.Services.Implementations
             return await _context.Users
                 .AsNoTracking()
                 .Where(u => u.Role == "Vendor")
-                .Select(u => new UserAdminDto
+                .Select(vendor => new UserAdminDto
                 {
-                    UserId = u.UserId,
-                    FullName = u.FullName,
-                    Email = u.Email,
-                    PhoneNumber = u.PhoneNumber,
-                    Role = u.Role,
-                    CreatedAt = u.CreatedAt,
-                    IsActive = u.IsActive
+                    UserId = vendor.UserId,
+                    FullName = vendor.FullName,
+                    Email = vendor.Email,
+                    PhoneNumber = vendor.PhoneNumber,
+                    Role = vendor.Role,
+                    CreatedAt = vendor.CreatedAt,
+                    IsActive = vendor.IsActive
                 })
                 .ToListAsync();
         }
 
-        public async Task<bool> ApproveListingAsync(int listingId, bool approve)
+        public async Task<bool> ApproveListingAsync(int listingId, bool shouldApprove)
         {
-            var listing = await _context.Listings.FindAsync(listingId);
-            if (listing == null) return false;
+            var targetListing = await _context.Listings.FindAsync(listingId);
+            if (targetListing == null) return false;
 
-            listing.Status = approve ? SpaceStatus.Active : SpaceStatus.Rejected;
+            targetListing.Status = shouldApprove ? SpaceStatus.Active : SpaceStatus.Rejected;
             await _context.SaveChangesAsync();
             return true;
         }
 
+        /**
+         * Compiles high-level metrics for the admin dashboard.
+         */
         public async Task<DashboardStatsDto> GetDashboardStatsAsync()
         {
-            var totalUsers = await _context.Users.CountAsync();
-            var totalVendors = await _context.Users.CountAsync(u => u.Role == "Vendor");
-            var totalListings = await _context.Listings.CountAsync();
-            var totalBookings = await _context.Bookings.CountAsync();
-            var totalRevenue = await _context.Bookings
+            var userCount = await _context.Users.CountAsync();
+            var vendorCount = await _context.Users.CountAsync(u => u.Role == "Vendor");
+            var listingCount = await _context.Listings.CountAsync();
+            var bookingCount = await _context.Bookings.CountAsync();
+            
+            // Revenue only includes finalized or active bookings
+            var totalProjectedRevenue = await _context.Bookings
                 .Where(b => b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.Completed)
                 .SumAsync(b => b.TotalAmount);
 
             return new DashboardStatsDto
             {
-                TotalUsers = totalUsers,
-                TotalVendors = totalVendors,
-                TotalListings = totalListings,
-                TotalBookings = totalBookings,
-                TotalRevenue = totalRevenue
+                TotalUsers = userCount,
+                TotalVendors = vendorCount,
+                TotalListings = listingCount,
+                TotalBookings = bookingCount,
+                TotalRevenue = totalProjectedRevenue
             };
         }
     }

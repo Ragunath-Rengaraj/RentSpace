@@ -9,8 +9,10 @@ using System.Collections.Generic;
 using System.Linq;
 using RentalBookingSystem.API.Services.Interfaces;
 using RentalBookingSystem.API.Services.Implementations;
-
 var builder = WebApplication.CreateBuilder(args);
+
+// TODO: In production, consider moving the JWT secret and connection strings 
+// to a secure store like Azure Key Vault or AWS Secrets Manager.
 
 // 1. DbContext Configuration
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

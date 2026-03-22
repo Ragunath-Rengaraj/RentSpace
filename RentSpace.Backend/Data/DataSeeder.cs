@@ -29,7 +29,8 @@ namespace RentalBookingSystem.API.Data
                     new SubCategory { CategoryId = sports.Id, Name = "Swimming Pool", PricingUnit = "Hour" },
                     new SubCategory { CategoryId = sports.Id, Name = "Badminton Court", PricingUnit = "Hour" },
 
-                    
+
+
                 };
 
                 context.SubCategories.AddRange(subcategories);

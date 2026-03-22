@@ -24,59 +24,71 @@ namespace RentalBookingSystem.API.Controllers
             _config = config;
         }
 
+        /**
+         * Registers a new user account.
+         */
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterDto dto)
+        public async Task<IActionResult> Register([FromBody] RegisterDto registerRequest)
         {
             try
             {
                 if (!ModelState.IsValid)
-                    return BadRequest(new { message = "Invalid input data", errors = ModelState });
+                    return BadRequest(new { message = "Registration data is invalid.", errors = ModelState });
 
-                // Check if email already exists
+                // Check for existing users with the same email
                 var existingUser = await _context.Users
-                    .FirstOrDefaultAsync(u => u.Email == dto.Email.ToLower().Trim());
+                    .FirstOrDefaultAsync(u => u.Email == registerRequest.Email.ToLower().Trim());
 
                 if (existingUser != null)
-                    return Conflict(new { message = "A user with this email already exists." });
-
-                // Hash password
-                var passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
-
-                var user = new User
                 {
-                    FullName = dto.FullName.Trim(),
-                    Email = dto.Email.ToLower().Trim(),
+                    return Conflict(new { message = "An account with this email address already exists." });
+                }
+
+                // Hash the password before storing
+                // TODO: Consider using a configurable work factor for hashing
+                var passwordHash = BCrypt.Net.BCrypt.HashPassword(registerRequest.Password);
+
+                var newUser = new User
+                {
+                    FullName = registerRequest.FullName.Trim(),
+                    Email = registerRequest.Email.ToLower().Trim(),
                     PasswordHash = passwordHash,
-                    PhoneNumber = dto.PhoneNumber?.Trim(),
-                    Role = dto.Role,
+                    PhoneNumber = registerRequest.PhoneNumber?.Trim(),
+                    Role = registerRequest.Role,
                     CreatedAt = DateTime.UtcNow,
                     IsActive = true
                 };
 
-                _context.Users.Add(user);
+                _context.Users.Add(newUser);
                 await _context.SaveChangesAsync();
 
-                return Ok(new { message = "Registration successful. Please login." });
+                return Ok(new { message = "Registration successful. You can now log in." });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // Unhandled exception caught by global handler or logged here if needed without Console.WriteLine
-                return StatusCode(500, new { message = "Registration failed. " + (ex.InnerException?.Message ?? ex.Message) });
+                // Internal error details should ideally be logged to a file/database
+                return StatusCode(500, new { message = "An unexpected error occurred during registration. Please try again later." });
             }
         }
 
+        /**
+         * Authenticates a user and returns a JWT token.
+         */
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest)
         {
-            var user = await _context.Users.SingleOrDefaultAsync(u => u.Email == request.Email);
-            if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+            var user = await _context.Users.SingleOrDefaultAsync(u => u.Email == loginRequest.Email);
+            
+            // Validate credentials
+            if (user == null || !BCrypt.Net.BCrypt.Verify(loginRequest.Password, user.PasswordHash))
             {
                 return Unauthorized(new { message = "Invalid email or password." });
             }
 
+            // Check if account status is active
             if (!user.IsActive)
             {
-                return Unauthorized(new { message = "Your account has been deactivated by admin." });
+                return Unauthorized(new { message = "Your account has been deactivated. Please contact support." });
             }
 
             var token = GenerateJwtToken(user);
@@ -93,11 +105,11 @@ namespace RentalBookingSystem.API.Controllers
 
         private string GenerateJwtToken(User user)
         {
-            var jwtSection = _config.GetSection("Jwt");
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSection["Key"]!));
-            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var jwtConfig = _config.GetSection("Jwt");
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtConfig["Key"]!));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var claims = new[]
+            var userClaims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
@@ -106,16 +118,16 @@ namespace RentalBookingSystem.API.Controllers
                 new Claim("userId", user.UserId.ToString())
             };
 
-            var expiryDays = int.Parse(jwtSection["ExpiryDays"] ?? "7");
+            var expirationDays = int.Parse(jwtConfig["ExpiryDays"] ?? "7");
 
-            var token = new JwtSecurityToken(
-                issuer: jwtSection["Issuer"],
-                audience: jwtSection["Audience"],
-                claims: claims,
-                expires: DateTime.UtcNow.AddDays(expiryDays),
+            var tokenDescriptor = new JwtSecurityToken(
+                issuer: jwtConfig["Issuer"],
+                audience: jwtConfig["Audience"],
+                claims: userClaims,
+                expires: DateTime.UtcNow.AddDays(expirationDays),
                 signingCredentials: credentials);
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
         }
     }
 }

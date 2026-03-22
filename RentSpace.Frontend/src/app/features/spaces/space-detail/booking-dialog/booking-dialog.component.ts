@@ -158,33 +158,33 @@ import { Listing } from '../../../../core/models';
     </div>
   `,
   styles: [`
-    .booking-dialog-container { background: #ffffff !important; border-radius: 24px; overflow: hidden; }
+    .booking-dialog-container { background: var(--card-bg) !important; border-radius: 24px; overflow: hidden; }
     .dialog-header { padding: 24px 32px 0; }
-    .dialog-header h2 { font-weight: 900; font-size: 1.75rem; color: #0f172a !important; margin: 0; }
-    .subtitle { color: #64748b !important; margin-top: 8px; font-size: 1rem; }
+    .dialog-header h2 { font-weight: 900; font-size: 1.75rem; color: var(--title-color) !important; margin: 0; }
+    .subtitle { color: var(--text-muted) !important; margin-top: 8px; font-size: 1rem; }
 
     .listing-mini-card { 
-      background: #f8fafc !important; border-radius: 20px; padding: 20px; 
+      background: var(--bg-color) !important; border-radius: 20px; padding: 20px; 
       display: flex; justify-content: space-between; align-items: center;
-      border: 1px solid #f1f5f9; margin-top: 24px;
+      border: 1px solid var(--border-color); margin-top: 24px;
     }
-    .card-info h3 { margin: 0; font-weight: 800; color: #1e293b !important; font-size: 1.1rem; }
-    .location { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: #64748b !important; margin-top: 6px; }
-    .location mat-icon { font-size: 18px; width: 18px; height: 18px; color: #166534 !important; }
-    .card-price { font-weight: 900; font-size: 1.5rem; color: #166534 !important; }
-    .card-price small { font-size: 0.85rem; color: #64748b !important; font-weight: 500; }
+    .card-info h3 { margin: 0; font-weight: 800; color: var(--title-color) !important; font-size: 1.1rem; }
+    .location { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--text-muted) !important; margin-top: 6px; }
+    .location mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--primary-color) !important; }
+    .card-price { font-weight: 900; font-size: 1.5rem; color: var(--primary-color) !important; }
+    .card-price small { font-size: 0.85rem; color: var(--text-muted) !important; font-weight: 500; }
 
-    .section-label { font-weight: 800; color: #334155 !important; font-size: 1rem; margin-bottom: 16px; display: block; }
+    .section-label { font-weight: 800; color: var(--text-color) !important; font-size: 1rem; margin-bottom: 16px; display: block; }
     
     /* Aggressive Form Field Styling to fix "Green Block" issue */
     .premium-field ::ng-deep .mat-mdc-text-field-wrapper {
-      background-color: #ffffff !important;
+      background-color: var(--input-bg) !important;
       border-radius: 12px !important;
     }
     
     .premium-field ::ng-deep .mat-mdc-form-field-flex {
       padding: 0 16px !important;
-      background: #ffffff !important;
+      background: var(--input-bg) !important;
       border-radius: 12px !important;
     }
 
@@ -194,23 +194,23 @@ import { Listing } from '../../../../core/models';
     }
 
     .premium-field ::ng-deep .mat-mdc-form-field-hint {
-      color: #64748b !important;
+      color: var(--text-muted) !important;
       background: transparent !important;
     }
 
     .premium-field ::ng-deep .mat-mdc-form-field-infix {
-      color: #1e293b !important;
+      color: var(--text-color) !important;
     }
 
     .premium-field ::ng-deep input, 
     .premium-field ::ng-deep textarea {
-      color: #1e293b !important;
+      color: var(--text-color) !important;
       background: transparent !important;
-      -webkit-text-fill-color: #1e293b !important;
+      -webkit-text-fill-color: var(--text-color) !important;
     }
 
     .premium-field ::ng-deep .mat-mdc-floating-label {
-      color: #64748b !important;
+      color: var(--text-muted) !important;
     }
 
     .premium-field ::ng-deep .mat-mdc-form-field-focus-overlay {
@@ -220,111 +220,103 @@ import { Listing } from '../../../../core/models';
     .fixed-picker-field {  }
     
     .native-date-wrapper { display: flex; flex-direction: column; }
-    .native-date-label { font-size: 0.9rem; font-weight: 600; color: #64748b !important; margin-bottom: 8px; }
+    .native-date-label { font-size: 0.9rem; font-weight: 600; color: var(--text-muted) !important; margin-bottom: 8px; }
     .native-date-input { 
-      padding: 16px; border: 1px solid #166534; border-radius: 12px; 
-      font-size: 1rem; color: #1e293b; background: #ffffff; 
+      padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; 
+      font-size: 1rem; color: var(--text-color); background: var(--input-bg); 
       outline: none; transition: all 0.2s; font-family: inherit; 
       width: 100%; box-sizing: border-box; cursor: pointer;
-      box-shadow: 0 0 0 4px #eefdf4;
     }
-    .native-date-input:focus { box-shadow: 0 0 0 4px #dcfce7; }
+    .native-date-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 2px var(--primary-color); }
     
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 0 0 rgba(22, 101, 52, 0.4); background-color: #dcfce7; }
-      70% { box-shadow: 0 0 0 6px rgba(22, 101, 52, 0); background-color: #bbf7d0; }
-      100% { box-shadow: 0 0 0 0 rgba(22, 101, 52, 0); background-color: #dcfce7; }
-    }
-
     .native-date-input::-webkit-calendar-picker-indicator { 
       cursor: pointer; 
       opacity: 1; 
       transition: 0.2s;
-      background-color: #dcfce7;
+      background-color: var(--bg-color);
       border-radius: 6px;
       padding: 6px;
-      animation: pulseGlow 2s infinite;
     }
     .native-date-input::-webkit-calendar-picker-indicator:hover { 
-      background-color: #86efac;
-      animation: none;
+      background-color: var(--border-color);
     }
     
     .helper-text-container { margin-top: 6px; display: flex; align-items: center; }
-    .calendar-helper-text { font-size: 0.85rem; font-weight: 700; color: #14532d !important; background: #eefdf4; padding: 6px 16px; border-radius: 20px; border: 1px solid #eefdf4; display: inline-flex; align-items: center; gap: 4px; }
+    .calendar-helper-text { font-size: 0.85rem; font-weight: 700; color: var(--success-text) !important; background: var(--success-bg); padding: 6px 16px; border-radius: 20px; border: 1px solid var(--success-bg); display: inline-flex; align-items: center; gap: 4px; }
     
-    .native-date-hint { font-size: 0.75rem; color: #64748b !important; }
+    .native-date-hint { font-size: 0.75rem; color: var(--text-muted) !important; }
     .mt-8 { margin-top: 8px; }
 
     .selection-status { display: flex; align-items: center; justify-content: space-between; }
     .count-chip { 
       display: flex; align-items: center; gap: 8px; 
-      background: #f1f5f9; color: #475569 !important; padding: 6px 14px; 
+      background: var(--bg-color); color: var(--text-color) !important; padding: 6px 14px; 
       border-radius: 30px; font-size: 0.85rem; font-weight: 700;
       transition: all 0.3s ease;
     }
-    .count-chip.full { background: #dcfce7 !important; color: #15803d !important; }
+    .count-chip.full { background: var(--success-bg) !important; color: var(--success-text) !important; }
     .count-chip mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .error-msg { color: #dc2626 !important; font-size: 0.85rem; font-weight: 700; }
+    .error-msg { color: var(--error-text) !important; font-size: 0.85rem; font-weight: 700; }
 
     .slots-container { 
       max-height: 280px; overflow-y: auto; padding-right: 8px; margin-top: 12px;
-      scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent;
+      scrollbar-width: thin; scrollbar-color: var(--border-color) transparent;
     }
     .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     
     .slot-item { 
-      padding: 12px 8px; border-radius: 12px; border: 2px solid #f1f5f9;
+      padding: 12px 8px; border-radius: 12px; border: 2px solid var(--border-color);
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      background: white !important;
+      background: var(--card-bg) !important;
     }
-    .slot-item .time { font-weight: 700; font-size: 0.85rem; color: #1e293b !important; white-space: nowrap; }
-    .slot-item .availability { font-size: 0.7rem; color: #22c55e !important; font-weight: 800; text-transform: uppercase; }
+    .slot-item .time { font-weight: 700; font-size: 0.85rem; color: var(--text-color) !important; white-space: nowrap; }
+    .slot-item .availability { font-size: 0.7rem; color: var(--success-text) !important; font-weight: 800; text-transform: uppercase; }
 
-    .slot-item:hover:not(.disabled) { border-color: #166534 !important; background: #f0fdf4 !important; transform: scale(1.02); }
-    .slot-item.selected { background: #f0fdf4 !important; border-color: #166534 !important; box-shadow: 0 4px 12px rgba(22, 101, 52, 0.1); transform: scale(1.02); }
+    .slot-item:hover:not(.disabled) { border-color: var(--primary-color) !important; background: var(--success-bg) !important; transform: scale(1.02); }
+    .slot-item.selected { background: var(--success-bg) !important; border-color: var(--primary-color) !important; box-shadow: 0 4px 12px rgba(0,0,0, 0.1); transform: scale(1.02); }
     
     .slot-item.disabled { 
-      background: #f1f5f9 !important; 
-      border-color: #e2e8f0 !important; 
+      background: var(--bg-color) !important; 
+      border-color: var(--border-color) !important; 
       opacity: 0.8; 
       cursor: not-allowed; 
       position: relative;
     }
     .slot-item.disabled .time { 
-      color: #94a3b8 !important; 
+      color: var(--text-muted) !important; 
       text-decoration: line-through;
     }
     .slot-item.disabled .availability { 
-      color: #dc2626 !important; 
+      color: var(--error-text) !important; 
     }
 
     .confirmation-summary { 
-      background: #0f172a !important; color: white !important; border-radius: 24px; 
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15); 
+      background: var(--bg-color) !important; color: var(--text-color) !important; border-radius: 24px; 
+      box-shadow: var(--card-shadow); 
+      border: 1px solid var(--border-color);
     }
-    .badge { background: #1e293b !important; padding: 5px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px; }
+    .badge { background: var(--primary-color) !important; color: white; padding: 5px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px; }
     .summary-content { margin: 24px 0; }
     .summary-item { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
-    .summary-item .label { color: #94a3b8 !important; font-weight: 600; font-size: 0.95rem; }
-    .summary-item .value { font-weight: 700; color: #f8fafc !important; text-align: right; }
+    .summary-item .label { color: var(--text-muted) !important; font-weight: 600; font-size: 0.95rem; }
+    .summary-item .value { font-weight: 700; color: var(--title-color) !important; text-align: right; }
     .value-list { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .mini-slot { font-size: 0.9rem; background: #334155 !important; padding: 2px 10px; border-radius: 6px; }
+    .mini-slot { font-size: 0.9rem; background: var(--card-bg) !important; color: var(--text-color) !important; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
 
-    .summary-footer { border-top: 1px dashed #334155; padding-top: 20px; }
+    .summary-footer { border-top: 1px dashed var(--border-color); padding-top: 20px; }
     .total-line { display: flex; justify-content: space-between; align-items: center; }
-    .total-label { font-size: 1.25rem; font-weight: 700; color: #94a3b8 !important; }
-    .total-price { font-size: 1.75rem; font-weight: 900; color: #a3e635 !important; }
+    .total-label { font-size: 1.25rem; font-weight: 700; color: var(--text-muted) !important; }
+    .total-price { font-size: 1.75rem; font-weight: 900; color: var(--primary-color) !important; }
 
-    .trust-banner { display: flex; gap: 16px; padding: 20px; background: #f0fdf4 !important; border-radius: 16px; align-items: flex-start; border: 1px solid #dcfce7; }
-    .trust-banner mat-icon { color: #166534 !important; font-size: 28px; width: 28px; height: 28px; }
-    .trust-banner h4 { margin: 0; font-weight: 800; color: #166534 !important; font-size: 1rem; }
-    .trust-banner p { margin: 4px 0 0; font-size: 0.85rem; color: #14532d !important; line-height: 1.5; }
+    .trust-banner { display: flex; gap: 16px; padding: 20px; background: var(--success-bg) !important; border-radius: 16px; align-items: flex-start; border: 1px solid var(--success-bg); }
+    .trust-banner mat-icon { color: var(--success-text) !important; font-size: 28px; width: 28px; height: 28px; }
+    .trust-banner h4 { margin: 0; font-weight: 800; color: var(--success-text) !important; font-size: 1rem; }
+    .trust-banner p { margin: 4px 0 0; font-size: 0.85rem; color: var(--text-color) !important; line-height: 1.5; }
 
     .dialog-footer { padding: 24px 32px 32px !important; gap: 12px; }
     .btn-continue, .btn-confirm { height: 56px !important; border-radius: 16px !important; font-weight: 800 !important; font-size: 1.05rem !important; padding: 0 32px !important; }
-    .btn-cancel { font-weight: 700 !important; color: #64748b !important; }
+    .btn-cancel { font-weight: 700 !important; color: var(--text-muted) !important; }
 
     .w-100 { width: 100%; }
     .mt-24 { margin-top: 24px; }
@@ -391,17 +383,10 @@ export class BookingDialogComponent implements OnInit {
   private generateTimeSlots() {
     const slots = [];
     for (let i = 0; i < 24; i++) {
-      const startHourNum = i === 12 ? 12 : i % 12 || 12;
-      const startAmPm = i < 12 ? 'AM' : 'PM';
-      
-      const nextI = (i + 1) % 24;
-      const endHourNum = nextI === 12 ? 12 : nextI % 12 || 12;
-      const endAmPm = nextI < 12 || nextI === 0 ? 'AM' : 'PM';
-      
-      const displayEndAmPm = i === 23 ? 'AM' : endAmPm;
-      const displayEndHour = i === 23 ? 12 : endHourNum;
-
-      slots.push(`${startHourNum}:00 ${startAmPm} - ${displayEndHour}:00 ${displayEndAmPm}`);
+      const startHour = i.toString().padStart(2, '0');
+      const endI = (i + 1) % 24;
+      const endHour = endI.toString().padStart(2, '0');
+      slots.push(`${startHour}:00 - ${endHour}:00`);
     }
     this.timeSlots = slots;
   }
@@ -469,14 +454,11 @@ export class BookingDialogComponent implements OnInit {
     const date = this.bookingForm.get('moveInDate')?.value;
     if (!this.bookedSlots.length || !date) return false;
     
-    // Parse the slot format (e.g., "12:00 AM - 1:00 AM")
+    // Parse the 24-hour slot format (e.g., "22:00 - 23:00")
     const [startSlot] = slot.split(' - ');
     
     // Consistent local time generation
-    const [time, ampm] = startSlot.split(' ');
-    let [hours, minutes] = time.split(':').map(Number);
-    if (ampm === 'PM' && hours < 12) hours += 12;
-    if (ampm === 'AM' && hours === 12) hours = 0;
+    const [hours, minutes] = startSlot.split(':').map(Number);
 
     const dateStr = this.formatDate(date);
     // Create local Date object for the slot start
@@ -519,9 +501,9 @@ export class BookingDialogComponent implements OnInit {
       
       // Keep selected slots sorted by time
       this.selectedSlots.sort((a, b) => {
-        const timeA = new Date(`2000-01-01 ${a.split(' - ')[0]}`).getTime();
-        const timeB = new Date(`2000-01-01 ${b.split(' - ')[0]}`).getTime();
-        return timeA - timeB;
+        const timeA = a.split(' - ')[0];
+        const timeB = b.split(' - ')[0];
+        return timeA.localeCompare(timeB);
       });
     }
   }
@@ -561,20 +543,21 @@ export class BookingDialogComponent implements OnInit {
     const dateStr = this.formatDate(new Date(dateValue));
     
     const sorted = [...slots].sort((a, b) => {
-      const timeA = new Date(`2000-01-01 ${a.split(' - ')[0]}`).getTime();
-      const timeB = new Date(`2000-01-01 ${b.split(' - ')[0]}`).getTime();
-      return timeA - timeB;
+      const timeA = a.split(' - ')[0];
+      const timeB = b.split(' - ')[0];
+      return timeA.localeCompare(timeB);
     });
 
     const startPart = sorted[0].split(' - ')[0];
     const endPart = sorted[sorted.length - 1].split(' - ')[1];
     
-    const isNextDayEnd = endPart === '12:00 AM' && sorted[sorted.length - 1].includes('11:00 PM');
+    const isNextDayEnd = endPart === '00:00';
     
-    const start = new Date(`${dateStr} ${startPart}`);
-    let end = new Date(`${dateStr} ${endPart}`);
+    const start = new Date(`${dateStr}T${startPart}:00`);
+    let end = new Date(`${dateStr}T${endPart}:00`);
     
     if (isNextDayEnd) {
+      end = new Date(`${dateStr}T00:00:00`);
       end.setDate(end.getDate() + 1);
     }
     
@@ -601,12 +584,20 @@ export class BookingDialogComponent implements OnInit {
       moveOut.setHours(23, 59, 59, 999);
     }
 
+    // Helper to extract local date without UTC conversion
+    const toLocalISOString = (d: Date) => {
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    };
+
     const payload = {
       listingId: this.data.listing.id,
-      moveInDate: moveIn.toISOString(),
-      moveOutDate: moveOut ? moveOut.toISOString() : null,
+      moveInDate: toLocalISOString(moveIn),
+      moveOutDate: moveOut ? toLocalISOString(moveOut) : null,
       specialRequests: this.bookingForm.value.specialRequests
     };
+
+    console.log('Sending Payload:', payload);
 
     this.bookingService.createBooking(payload).subscribe({
       next: () => {

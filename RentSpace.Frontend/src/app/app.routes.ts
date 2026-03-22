@@ -58,6 +58,6 @@ export const routes: Routes = [
         canActivate: [authGuard],
         loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
     },
-
+    // TODO: Implement a dedicated 404 Not Found page for better user experience
     { path: '**', redirectTo: '' }
 ];

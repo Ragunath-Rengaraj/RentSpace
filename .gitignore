@@ -32,3 +32,8 @@
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Python Chatbot Backend
+RentSpace.Chatbot/.env
+RentSpace.Chatbot/__pycache__/
+RentSpace.Chatbot/venv/

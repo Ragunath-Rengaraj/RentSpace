@@ -8,17 +8,24 @@ import { Listing, SpaceStatus } from '../models';
   providedIn: 'root'
 })
 export class ListingService {
-  private apiUrl = `${environment.apiUrl}/listings`;
+  private readonly apiUrl = `${environment.apiUrl}/listings`;
 
   constructor(private http: HttpClient) {}
 
-  getListings(filters: any = {}): Observable<any> {
+  /**
+   * Fetches all properties based on optional search filters.
+   */
+  getListings(filters: Record<string, any> = {}): Observable<any> {
     let params = new HttpParams();
+    
+    // Build query parameters dynamically from filters
     Object.keys(filters).forEach(key => {
-      if (filters[key] !== null && filters[key] !== undefined && filters[key] !== '') {
-        params = params.set(key, filters[key]);
+      const value = filters[key];
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, value);
       }
     });
+
     return this.http.get<any>(this.apiUrl, { params });
   }
 
@@ -30,23 +37,31 @@ export class ListingService {
     return this.http.get<Listing[]>(`${this.apiUrl}/my-listings`);
   }
 
-  createListing(listingData: any): Observable<Listing> {
-    return this.http.post<Listing>(this.apiUrl, listingData);
+  /**
+   * Creates a new rental listing.
+   */
+  createListing(listingDetails: any): Observable<Listing> {
+    return this.http.post<Listing>(this.apiUrl, listingDetails);
   }
 
-  updateListing(id: number, listingData: any): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, listingData);
+  updateListing(id: number, listingDetails: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}`, listingDetails);
   }
 
   deleteListing(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
 
-  uploadImage(listingId: number, file: File, isPrimary: boolean = false): Observable<any> {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('isPrimary', isPrimary.toString());
-    return this.http.post(`${this.apiUrl}/${listingId}/images`, formData);
+  /**
+   * Handles image uploads for a specific listing.
+   */
+  uploadImage(listingId: number, imageFile: File, isPrimary: boolean = false): Observable<any> {
+    const uploadData = new FormData();
+    uploadData.append('file', imageFile);
+    uploadData.append('isPrimary', isPrimary.toString());
+    
+    // TODO: Add automatic retry logic for failed uploads due to network issues
+    return this.http.post(`${this.apiUrl}/${listingId}/images`, uploadData);
   }
 
   deleteImage(listingId: number, imageId: number): Observable<any> {

@@ -286,23 +286,23 @@ export class ListingDetailComponent implements OnInit {
     private router: Router
   ) { }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.route.params.subscribe(params => {
-      const id = +params['id'];
-      if (id) {
-        this.loadListing(id);
-        this.loadReviews(id);
+      const listingId = +params['id'];
+      if (listingId) {
+        this.fetchListingDetails(listingId);
+        this.fetchListingReviews(listingId);
       }
     });
   }
 
-  loadListing(id: number) {
-    this.listingService.getListingById(id).subscribe(res => {
-      this.listing = res;
+  private fetchListingDetails(id: number): void {
+    this.listingService.getListingById(id).subscribe(listing => {
+      this.listing = listing;
     });
   }
 
-  loadReviews(id: number) {
+  private fetchListingReviews(id: number): void {
     this.reviewService.getListingReviews(id).subscribe(reviews => {
       this.reviews = reviews;
     });
@@ -326,7 +326,7 @@ export class ListingDetailComponent implements OnInit {
     return 'Book Now';
   }
 
-  openBookingDialog() {
+  openBookingDialog(): void {
     if (!this.isLoggedIn()) {
       this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
       return;
@@ -338,79 +338,109 @@ export class ListingDetailComponent implements OnInit {
     });
   }
 
+  /**
+   * Processes dynamic attributes and filters out irrelevant ones for the UI.
+   */
   getDynamicAttributes(): { key: string, value: any, icon: string }[] {
     if (!this.listing?.dynamicAttributes) return [];
     
-    let attributes: any = {};
-    if (typeof this.listing.dynamicAttributes === 'string') {
-      try {
-        attributes = JSON.parse(this.listing.dynamicAttributes);
-      } catch (e) {
-        // Silently fail or handle error appropriately in production
-      }
-    } else {
-      attributes = this.listing.dynamicAttributes;
-    }
-
-    // Senior Dev Polish: Filter out vehicle fields from space listings
-    const irrelevantFields = ['fuelType', 'modelYear'];
+    const attributes = this.parseDynamicAttributes(this.listing.dynamicAttributes);
+    
+    // We filter out certain internal or irrelevant fields from showing up in the details grid
+    const excludedFields = ['fuelType', 'modelYear', 'internalId'];
 
     return Object.keys(attributes)
-      .filter(key => !irrelevantFields.includes(key))
+      .filter(key => !excludedFields.includes(key))
       .map(key => ({
-        key: key.replace(/([A-Z])/g, ' $1').trim(),
+        key: this.formatAttributeKey(key),
         value: attributes[key],
         icon: this.getAttributeIcon(key)
       }));
   }
 
+  private parseDynamicAttributes(data: any): any {
+    if (typeof data === 'string') {
+      try {
+        return JSON.parse(data);
+      } catch (e) {
+        console.error('Failed to parse dynamic attributes', e);
+        return {};
+      }
+    }
+    return data || {};
+  }
+
+  private formatAttributeKey(key: string): string {
+    return key.replace(/([A-Z])/g, ' $1').trim();
+  }
+
   getAttributeIcon(key: string): string {
-    const k = key.toLowerCase();
-    if (k.includes('seat')) return '🪑';
-    if (k.includes('capacity')) return '👥';
-    if (k.includes('surface')) return '🌿';
-    if (k.includes('occupant')) return '👤';
-    if (k.includes('area')) return '📐';
-    if (k.includes('power')) return '⚡';
-    if (k.includes('floor')) return '🏢';
-    if (k.includes('washroom')) return '🚽';
+    const attributeKey = key.toLowerCase();
+    
+    if (attributeKey.includes('seat')) return '🪑';
+    if (attributeKey.includes('capacity')) return '👥';
+    if (attributeKey.includes('surface')) return '🌿';
+    if (attributeKey.includes('occupant')) return '👤';
+    if (attributeKey.includes('area')) return '📐';
+    if (attributeKey.includes('power')) return '⚡';
+    if (attributeKey.includes('floor')) return '🏢';
+    if (attributeKey.includes('washroom')) return '🚽';
+    
     return '📋';
   }
 
   getPricingUnit(): string {
     const unit = this.listing?.pricingUnit?.toLowerCase() || 'mo';
-    if (unit === 'hour') return 'hr';
-    if (unit === 'month') return 'mo';
-    return unit;
+    
+    switch (unit) {
+      case 'hour': return 'hr';
+      case 'month': return 'mo';
+      default: return unit;
+    }
   }
 
+  /**
+   * Resolves the primary image for the listing.
+   * Falls back to a category-specific default if no image is found.
+   */
   getPrimaryImage(): string {
-    if (!this.listing) return 'assets/images/default.jpg';
+    if (!this.listing) return 'assets/images/placeholder.jpg';
 
-    let url = '';
+    let imageUrl = '';
+    
     if (this.listing.primaryImageUrl) {
-      url = this.listing.primaryImageUrl;
+      imageUrl = this.listing.primaryImageUrl;
     } else if (this.listing.images && this.listing.images.length > 0) {
-      const primary = this.listing.images.find(img => img.isPrimary);
-      if (primary) url = primary.imageUrl;
+      const primaryImage = this.listing.images.find(img => img.isPrimary);
+      if (primaryImage) {
+        imageUrl = primaryImage.imageUrl;
+      }
     }
 
-    if (!url) return this.getCategoryImage(this.listing.subCategoryName);
-
-    if (url.startsWith('/uploads') || url.startsWith('/images')) {
-      return environment.apiUrl.replace('/api', '') + url;
+    if (!imageUrl) {
+      return this.getCategoryImage(this.listing.subCategoryName);
     }
-    return url;
+
+    // Handle relative paths from the backend
+    if (imageUrl.startsWith('/uploads') || imageUrl.startsWith('/images')) {
+      return environment.apiUrl.replace('/api', '') + imageUrl;
+    }
+    
+    return imageUrl;
   }
 
-  getCategoryImage(subCategory: string): string {
-    const sc = subCategory?.toLowerCase() || '';
-    if (sc.includes('house') || sc.includes('apartment') || sc.includes('shop') || sc.includes('warehouse')) {
+  private getCategoryImage(subCategory: string): string {
+    const categoryName = subCategory?.toLowerCase() || '';
+    
+    if (categoryName.includes('house') || categoryName.includes('apartment') || categoryName.includes('shop') || categoryName.includes('warehouse')) {
       return '/assets/images/property_bg.png';
     }
-    if (sc.includes('cricket') || sc.includes('football') || sc.includes('turf') || sc.includes('ground')) {
+    if (categoryName.includes('cricket') || categoryName.includes('football') || categoryName.includes('turf') || categoryName.includes('ground')) {
       return '/assets/images/sports_bg.png';
     }
+    
     return '/assets/images/hero_bg.png';
   }
+
+  // TODO: Add support for paginated reviews once the backend API is updated
 }

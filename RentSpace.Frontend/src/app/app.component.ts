@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './shared/components/navbar.component';
 import { FooterComponent } from './shared/components/footer.component';
+import { ChatbotComponent } from './shared/components/chatbot/chatbot.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, FooterComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent, FooterComponent, ChatbotComponent],
   template: `
     <div class="app-wrapper">
       <app-navbar></app-navbar>
@@ -17,6 +18,7 @@ import { FooterComponent } from './shared/components/footer.component';
       </main>
       
       <app-footer></app-footer>
+      <app-chatbot></app-chatbot>
     </div>
   `,
   styles: [`

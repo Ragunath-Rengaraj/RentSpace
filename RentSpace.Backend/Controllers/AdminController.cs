@@ -21,107 +21,105 @@ namespace RentalBookingSystem.API.Controllers
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers()
         {
-            var users = await _adminService.GetAllUsersAsync();
-            return Ok(users);
+            var userList = await _adminService.GetAllUsersAsync();
+            return Ok(userList);
         }
 
         [HttpDelete("users/{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
-            var success = await _adminService.DeleteUserAsync(id);
-            if (!success) 
+            var userWasDeleted = await _adminService.DeleteUserAsync(id);
+            if (!userWasDeleted) 
             {
-                return NotFound(new { message = "User not found." });
+                return NotFound(new { message = $"User with ID {id} not found." });
             }
 
-            return Ok(new { message = "User deleted successfully." });
+            return Ok(new { message = "User account has been successfully removed." });
         }
 
         [HttpPut("users/{id}/status")]
-        public async Task<IActionResult> UpdateUserStatus(int id, [FromBody] UserStatusUpdateDto request)
+        public async Task<IActionResult> UpdateUserStatus(int id, [FromBody] UserStatusUpdateDto statusRequest)
         {
-            var success = await _adminService.UpdateUserStatusAsync(id, request.IsActive);
-            if (!success) 
+            var statusUpdateSuccessful = await _adminService.UpdateUserStatusAsync(id, statusRequest.IsActive);
+            if (!statusUpdateSuccessful) 
             {
                 return NotFound(new { message = "User not found." });
             }
 
-            var status = request.IsActive ? "activated" : "deactivated";
-            return Ok(new { message = $"User {status} successfully." });
+            var statusLabel = statusRequest.IsActive ? "activated" : "deactivated";
+            return Ok(new { message = $"User has been {statusLabel}." });
         }
 
         [HttpGet("listings")]
         public async Task<IActionResult> GetAllListings()
         {
-            var listings = await _adminService.GetAllListingsAsync();
-            return Ok(listings);
+            var allListings = await _adminService.GetAllListingsAsync();
+            return Ok(allListings);
         }
 
         [HttpDelete("listings/{id}")]
         public async Task<IActionResult> DeleteListing(int id)
         {
-            var success = await _adminService.DeleteListingAsync(id);
-            if (!success)
+            var listingWasRemoved = await _adminService.DeleteListingAsync(id);
+            if (!listingWasRemoved)
             {
-                return NotFound(new { message = "Listing not found." });
+                return NotFound(new { message = "The specified listing could not be found." });
             }
 
-            return Ok(new { message = "Listing deleted successfully." });
+            return Ok(new { message = "Listing has been successfully deleted." });
         }
 
         [HttpGet("bookings")]
         public async Task<IActionResult> GetAllBookings()
         {
-            var bookings = await _adminService.GetAllBookingsAsync();
-            return Ok(bookings);
+            var bookingHistory = await _adminService.GetAllBookingsAsync();
+            return Ok(bookingHistory);
         }
 
         [HttpDelete("bookings/{id}")]
         public async Task<IActionResult> CancelBooking(int id)
         {
-            var success = await _adminService.CancelBookingAsync(id);
-            if (!success) 
+            var bookingCancelled = await _adminService.CancelBookingAsync(id) ;
+            if (!bookingCancelled) 
             {
                 return NotFound(new { message = "Booking not found." });
             }
 
-            return Ok(new { message = "Booking deleted successfully." });
+            return Ok(new { message = "Booking has been cancelled and removed." });
         }
 
-        
-        // Dashboard Stats
-        
-
         [HttpPut("users/{id}")]
-        public async Task<IActionResult> UpdateUser(int id, [FromBody] UserAdminDto request)
+        public async Task<IActionResult> UpdateUser(int id, [FromBody] UserAdminDto userDetails)
         {
-            var success = await _adminService.UpdateUserAsync(id, request);
-            if (!success) return NotFound(new { message = "User not found." });
-            return Ok(new { message = "User updated successfully." });
+            var updateResult = await _adminService.UpdateUserAsync(id, userDetails);
+            if (!updateResult) return NotFound(new { message = "User record not found." });
+            
+            return Ok(new { message = "User profile updated successfully." });
         }
 
         [HttpGet("vendors")]
         public async Task<IActionResult> GetAllVendors()
         {
-            var vendors = await _adminService.GetAllVendorsAsync();
-            return Ok(vendors);
+            var vendorList = await _adminService.GetAllVendorsAsync();
+            return Ok(vendorList);
         }
 
         [HttpPost("listings/{id}/approve")]
-        public async Task<IActionResult> ApproveListing(int id, [FromBody] ListingApprovalDto request)
+        public async Task<IActionResult> ApproveListing(int id, [FromBody] ListingApprovalDto approvalDetails)
         {
-            var success = await _adminService.ApproveListingAsync(id, request.Approve);
-            if (!success) return NotFound(new { message = "Listing not found." });
+            var approvalProcessed = await _adminService.ApproveListingAsync(id, approvalDetails.Approve);
+            if (!approvalProcessed) return NotFound(new { message = "Listing not found." });
             
-            var action = request.Approve ? "approved" : "rejected";
-            return Ok(new { message = $"Listing {action} successfully." });
+            var actionTaken = approvalDetails.Approve ? "approved" : "rejected";
+            return Ok(new { message = $"The listing has been {actionTaken}." });
         }
 
         [HttpGet("dashboard-stats")]
         public async Task<IActionResult> GetDashboardStats()
         {
-            var stats = await _adminService.GetDashboardStatsAsync();
-            return Ok(stats);
+            // TODO: Cache these stats for better performance during peak times
+            var platformStats = await _adminService.GetDashboardStatsAsync();
+            return Ok(platformStats);
         }
     }
 }

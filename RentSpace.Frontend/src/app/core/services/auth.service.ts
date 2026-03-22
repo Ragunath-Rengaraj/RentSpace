@@ -4,6 +4,8 @@ import { BehaviorSubject, Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, User, UserRole } from '../models';
 
+const STORAGE_KEY = 'currentUser';
+
 @Injectable({
     providedIn: 'root'
 })
@@ -12,7 +14,8 @@ export class AuthService {
     public currentUser$: Observable<AuthResponse | null>;
 
     constructor(private http: HttpClient) {
-        const savedUser = localStorage.getItem('currentUser');
+        // Hydrate authentication state from localStorage on startup
+        const savedUser = localStorage.getItem(STORAGE_KEY);
         this.currentUserSubject = new BehaviorSubject<AuthResponse | null>(
             savedUser ? JSON.parse(savedUser) : null
         );
@@ -43,31 +46,37 @@ export class AuthService {
         return this.userRole === UserRole.Admin;
     }
 
-    register(userData: any): Observable<AuthResponse> {
-        return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/register`, userData).pipe(
+    /**
+     * Registers a new user and signs them in automatically.
+     */
+    register(registrationDetails: any): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/register`, registrationDetails).pipe(
             map(user => {
-                this.setUser(user);
+                this.updateLocalUser(user);
                 return user;
             })
         );
     }
 
+    /**
+     * Authenticates a user with email and password.
+     */
     login(credentials: any): Observable<AuthResponse> {
         return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, credentials).pipe(
             map(user => {
-                this.setUser(user);
+                this.updateLocalUser(user);
                 return user;
             })
         );
     }
 
-    logout() {
-        localStorage.removeItem('currentUser');
+    logout(): void {
+        localStorage.removeItem(STORAGE_KEY);
         this.currentUserSubject.next(null);
     }
 
-    private setUser(user: AuthResponse) {
-        localStorage.setItem('currentUser', JSON.stringify(user));
+    private updateLocalUser(user: AuthResponse): void {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
         this.currentUserSubject.next(user);
     }
 
@@ -75,8 +84,11 @@ export class AuthService {
         return this.http.get<User>(`${environment.apiUrl}/users/profile`);
     }
 
-    updateProfile(profileData: any): Observable<any> {
-        return this.http.put(`${environment.apiUrl}/users/profile`, profileData);
+    /**
+     * Updates the current user's profile information.
+     */
+    updateProfile(profileDetails: any): Observable<any> {
+        return this.http.put(`${environment.apiUrl}/users/profile`, profileDetails);
     }
 
     changePassword(passwordData: any): Observable<any> {

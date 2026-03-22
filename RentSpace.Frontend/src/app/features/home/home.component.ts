@@ -224,12 +224,8 @@ export class HomeComponent implements OnInit {
   loadFeatured() {
     this.listingService.getListings({ pageSize: 6 }).subscribe({
       next: (res) => {
-        // Filter out incomplete listings (must have title, image, and city)
-        this.featuredListings = (res.data || []).filter((item: Listing) => 
-          item.title && 
-          (item.primaryImageUrl || (item.images && item.images.length > 0)) && 
-          item.city
-        );
+        console.log('[RentSpace] Listings API response:', res.data);
+        this.featuredListings = res.data || [];
         this.isLoading = false;
       },
       error: () => {

@@ -36,52 +36,53 @@ namespace RentalBookingSystem.API.Controllers
         {
             try
             {
-                var query = _context.Listings
-                    .Include(s => s.SubCategory)
-                    .Include(s => s.Images)
-                    .Include(s => s.Vendor)
-                    .Include(s => s.Reviews)
-                    .Where(s => s.Status == SpaceStatus.Active)
+                var listingsQuery = _context.Listings
+                    .Include(l => l.SubCategory)
+                    .Include(l => l.Images)
+                    .Include(l => l.Vendor)
+                    .Include(l => l.Reviews)
+                    .Where(l => l.Status == SpaceStatus.Active)
                     .AsQueryable();
 
+                // Apply filters if provided
                 if (subCategoryId.HasValue)
-                    query = query.Where(s => s.SubCategoryId == subCategoryId.Value);
+                    listingsQuery = listingsQuery.Where(l => l.SubCategoryId == subCategoryId.Value);
 
                 if (!string.IsNullOrWhiteSpace(city))
-                    query = query.Where(s => s.City.ToLower().Contains(city.ToLower()));
+                    listingsQuery = listingsQuery.Where(l => l.City.ToLower().Contains(city.ToLower()));
 
                 if (minPrice.HasValue)
-                    query = query.Where(s => s.BasePrice >= minPrice.Value);
+                    listingsQuery = listingsQuery.Where(l => l.BasePrice >= minPrice.Value);
 
                 if (maxPrice.HasValue)
-                    query = query.Where(s => s.BasePrice <= maxPrice.Value);
+                    listingsQuery = listingsQuery.Where(l => l.BasePrice <= maxPrice.Value);
 
-                var totalCount = await query.CountAsync();
+                var totalCount = await listingsQuery.CountAsync();
 
-                var spaces = await query
-                    .OrderByDescending(s => s.CreatedAt)
+                var listings = await listingsQuery
+                    .OrderByDescending(l => l.CreatedAt)
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
-                    .Select(s => new ListingSummaryDto
+                    .Select(l => new ListingSummaryDto
                     {
-                        Id = s.Id,
-                        Title = s.Title,
-                        SubCategoryId = s.SubCategoryId,
-                        SubCategoryName = s.SubCategory.Name,
-                        PricingUnit = s.SubCategory.PricingUnit,
-                        BasePrice = s.BasePrice,
-                        City = s.City,
-                        State = s.State,
-                        AvailableFrom = s.AvailableFrom,
-                        PrimaryImageUrl = s.Images.Where(i => i.IsPrimary).Select(i => i.ImageUrl).FirstOrDefault(),
-                        AverageRating = s.Reviews.Any() ? s.Reviews.Average(r => r.Rating) : 0,
-                        ReviewCount = s.Reviews.Count
+                        Id = l.Id,
+                        Title = l.Title,
+                        SubCategoryId = l.SubCategoryId,
+                        SubCategoryName = l.SubCategory.Name,
+                        PricingUnit = l.SubCategory.PricingUnit,
+                        BasePrice = l.BasePrice,
+                        City = l.City,
+                        State = l.State,
+                        AvailableFrom = l.AvailableFrom,
+                        PrimaryImageUrl = l.Images.Where(i => i.IsPrimary).Select(i => i.ImageUrl).FirstOrDefault(),
+                        AverageRating = l.Reviews.Any() ? l.Reviews.Average(r => r.Rating) : 0,
+                        ReviewCount = l.Reviews.Count
                     })
                     .ToListAsync();
 
                 return Ok(new
                 {
-                    data = spaces,
+                    data = listings,
                     totalCount,
                     pageNumber,
                     pageSize,
@@ -90,8 +91,9 @@ namespace RentalBookingSystem.API.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"GetListings Error: {ex.Message}");
-                return StatusCode(500, new { message = "Failed to load listings." });
+                // TODO: Replace Console.WriteLine with a proper logging framework (Serilog/NLog)
+                Console.WriteLine($"Error in GetListings: {ex.Message}");
+                return StatusCode(500, new { message = "An internal error occurred while fetching listings." });
             }
         }
 
@@ -99,112 +101,114 @@ namespace RentalBookingSystem.API.Controllers
         public async Task<ActionResult<ListingDto>> GetListing(int id)
         {
             var listing = await _context.Listings
-                .Include(s => s.Vendor)
-                .Include(s => s.SubCategory)
-                .Include(s => s.Images)
-                .Include(s => s.Amenities)
-                .Include(s => s.Reviews)
+                .Include(l => l.Vendor)
+                .Include(l => l.SubCategory)
+                .Include(l => l.Images)
+                .Include(l => l.Amenities)
+                .Include(l => l.Reviews)
                 .ThenInclude(r => r.Customer)
-                .FirstOrDefaultAsync(s => s.Id == id);
+                .FirstOrDefaultAsync(l => l.Id == id);
 
-            if (listing == null) return NotFound();
-
-            var dto = _mapper.Map<ListingDto>(listing);
-            // Deserialize dynamic attributes to object
-            if (!string.IsNullOrEmpty(listing.DynamicAttributes))
+            if (listing == null) 
             {
-                dto.DynamicAttributes = JsonSerializer.Deserialize<object>(listing.DynamicAttributes) ?? new { };
+                return NotFound(new { message = "Listing not found." });
             }
 
-            return Ok(dto);
+            var listingDto = _mapper.Map<ListingDto>(listing);
+            
+            // Map dynamic attributes if present
+            if (!string.IsNullOrEmpty(listing.DynamicAttributes))
+            {
+                listingDto.DynamicAttributes = JsonSerializer.Deserialize<object>(listing.DynamicAttributes) ?? new { };
+            }
+
+            return Ok(listingDto);
         }
 
         [Authorize(Roles = "Vendor,Admin")]
         [HttpGet("my-listings")]
         public async Task<ActionResult<IEnumerable<ListingDto>>> GetMyListings()
         {
-            var vendorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var currentUserId = GetUserId();
 
-            var listings = await _context.Listings
-                .Include(s => s.SubCategory)
-                .Include(s => s.Images)
-                .Include(s => s.Amenities)
-                .Include(s => s.Reviews)
-                .Where(s => s.VendorId == vendorId)
-                .OrderByDescending(s => s.CreatedAt)
+            var myListings = await _context.Listings
+                .Include(l => l.SubCategory)
+                .Include(l => l.Images)
+                .Include(l => l.Amenities)
+                .Include(l => l.Reviews)
+                .Where(l => l.VendorId == currentUserId)
+                .OrderByDescending(l => l.CreatedAt)
                 .ToListAsync();
 
-            var dtos = _mapper.Map<List<ListingDto>>(listings);
-            for(int i = 0; i < dtos.Count; i++)
+            var listingDtos = _mapper.Map<List<ListingDto>>(myListings);
+            
+            // Attach deserialized dynamic attributes to each DTO
+            for(int i = 0; i < listingDtos.Count; i++)
             {
-                var original = listings[i];
-                if (!string.IsNullOrEmpty(original.DynamicAttributes))
+                var originalListing = myListings[i];
+                if (!string.IsNullOrEmpty(originalListing.DynamicAttributes))
                 {
-                    dtos[i].DynamicAttributes = JsonSerializer.Deserialize<object>(original.DynamicAttributes) ?? new { };
+                    listingDtos[i].DynamicAttributes = JsonSerializer.Deserialize<object>(originalListing.DynamicAttributes) ?? new { };
                 }
             }
 
-            return Ok(dtos);
+            return Ok(listingDtos);
         }
 
         [Authorize(Roles = "Vendor")]
         [HttpPost]
         public async Task<ActionResult<ListingDto>> CreateListing([FromBody] CreateListingDto createDto)
         {
-            var listing = _mapper.Map<Listing>(createDto);
-            listing.VendorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            listing.Status = SpaceStatus.Active;
+            var newListing = _mapper.Map<Listing>(createDto);
+            newListing.VendorId = GetUserId();
+            newListing.Status = SpaceStatus.Active;
             
-            // Serialize DynamicAttributes mapping
             if (createDto.DynamicAttributes != null)
             {
-                listing.DynamicAttributes = JsonSerializer.Serialize(createDto.DynamicAttributes);
+                newListing.DynamicAttributes = JsonSerializer.Serialize(createDto.DynamicAttributes);
             }
 
             foreach (var amenityName in createDto.Amenities)
             {
-                listing.Amenities.Add(new SpaceAmenity { AmenityName = amenityName });
+                newListing.Amenities.Add(new SpaceAmenity { AmenityName = amenityName });
             }
 
-            _context.Listings.Add(listing);
+            _context.Listings.Add(newListing);
             await _context.SaveChangesAsync();
 
-            // Load subcategory for DTO mapping
-            await _context.Entry(listing).Reference(l => l.SubCategory).LoadAsync();
+            // Refresh the subcategory reference for the DTO
+            await _context.Entry(newListing).Reference(l => l.SubCategory).LoadAsync();
 
-            var dto = _mapper.Map<ListingDto>(listing);
-            return CreatedAtAction(nameof(GetListing), new { id = listing.Id }, dto);
+            var resultDto = _mapper.Map<ListingDto>(newListing);
+            return CreatedAtAction(nameof(GetListing), new { id = newListing.Id }, resultDto);
         }
 
         [Authorize(Roles = "Vendor,Admin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateListing(int id, [FromBody] UpdateListingDto updateDto)
         {
-            var listing = await _context.Listings
-                .Include(s => s.Amenities)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var existingListing = await _context.Listings
+                .Include(l => l.Amenities)
+                .FirstOrDefaultAsync(l => l.Id == id);
 
-            if (listing == null) return NotFound();
+            if (existingListing == null) return NotFound();
 
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var userRole = User.FindFirstValue(ClaimTypes.Role);
-
-            if (listing.VendorId != userId && userRole != "Admin")
+            if (!IsAuthorized(existingListing))
                 return Forbid();
 
-            _mapper.Map(updateDto, listing);
-            listing.UpdatedAt = DateTime.UtcNow;
+            _mapper.Map(updateDto, existingListing);
+            existingListing.UpdatedAt = DateTime.UtcNow;
 
             if (updateDto.DynamicAttributes != null)
             {
-                listing.DynamicAttributes = JsonSerializer.Serialize(updateDto.DynamicAttributes);
+                existingListing.DynamicAttributes = JsonSerializer.Serialize(updateDto.DynamicAttributes);
             }
 
-            // Recreate amenities
-            _context.SpaceAmenities.RemoveRange(listing.Amenities);
+            // Sync amenities by replacing the collection
+            _context.SpaceAmenities.RemoveRange(existingListing.Amenities);
             foreach (var amenityName in updateDto.Amenities)
             {
-                listing.Amenities.Add(new SpaceAmenity { AmenityName = amenityName });
+                existingListing.Amenities.Add(new SpaceAmenity { AmenityName = amenityName });
             }
 
             await _context.SaveChangesAsync();
@@ -215,16 +219,13 @@ namespace RentalBookingSystem.API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteListing(int id)
         {
-            var listing = await _context.Listings.FindAsync(id);
-            if (listing == null) return NotFound();
+            var listingToDelete = await _context.Listings.FindAsync(id);
+            if (listingToDelete == null) return NotFound();
 
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var userRole = User.FindFirstValue(ClaimTypes.Role);
-
-            if (listing.VendorId != userId && userRole != "Admin")
+            if (!IsAuthorized(listingToDelete))
                 return Forbid();
 
-            _context.Listings.Remove(listing);
+            _context.Listings.Remove(listingToDelete);
             await _context.SaveChangesAsync();
 
             return NoContent();
@@ -237,75 +238,60 @@ namespace RentalBookingSystem.API.Controllers
         {
             try
             {
-                var file = model.File;
-                var isPrimary = model.IsPrimary;
+                var uploadedFile = model.File;
+                
+                var listing = await _context.Listings.Include(l => l.Images).FirstOrDefaultAsync(l => l.Id == id);
+                if (listing == null) return NotFound(new { message = "Listing not found." });
 
-                // Validate listing exists
-                var listing = await _context.Listings.Include(s => s.Images).FirstOrDefaultAsync(s => s.Id == id);
-                if (listing == null) return NotFound(new { message = $"Listing with ID {id} not found." });
+                if (!IsAuthorized(listing)) return Forbid();
 
-                // Verify ownership
-                var vendorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-                if (listing.VendorId != vendorId) return Forbid();
+                if (uploadedFile == null || uploadedFile.Length == 0)
+                    return BadRequest(new { message = "No valid file received." });
 
-                // Validate file presence
-                if (file == null || file.Length == 0)
-                    return BadRequest(new { message = "No file was uploaded or file is empty." });
+                // Basic validation
+                const long MaxSize = 5 * 1024 * 1024; // 5MB limit
+                if (uploadedFile.Length > MaxSize)
+                    return BadRequest(new { message = "File is too large. Max size allowed is 5MB." });
 
-                // Validate file size (max 5MB)
-                const long maxFileSize = 5 * 1024 * 1024;
-                if (file.Length > maxFileSize)
-                    return BadRequest(new { message = "File size exceeds the 5MB limit." });
+                var allowedTypes = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+                var fileExtension = Path.GetExtension(uploadedFile.FileName).ToLowerInvariant();
+                if (!allowedTypes.Contains(fileExtension))
+                    return BadRequest(new { message = "Invalid file type." });
 
-                // Validate file type
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
-                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-                if (!allowedExtensions.Contains(extension))
-                    return BadRequest(new { message = $"File type '{extension}' is not allowed. Use: {string.Join(", ", allowedExtensions)}" });
+                // Prepare file path
+                var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images");
+                if (!Directory.Exists(uploadDir)) Directory.CreateDirectory(uploadDir);
 
-                // Ensure upload directory exists
-                var folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images");
-                if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
+                var uniqueFileName = $"{Guid.NewGuid()}{fileExtension}";
+                var fullFilePath = Path.Combine(uploadDir, uniqueFileName);
 
-                // Save file with unique name
-                var fileName = $"{Guid.NewGuid()}{extension}";
-                var filePath = Path.Combine(folderPath, fileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
+                using (var stream = new FileStream(fullFilePath, FileMode.Create))
                 {
-                    await file.CopyToAsync(stream);
+                    await uploadedFile.CopyToAsync(stream);
                 }
 
-                Console.WriteLine($"Image saved to: {filePath}");
-
-                // Update primary flag if needed
-                if (isPrimary && listing.Images.Any())
+                // If this is set as primary, clear other primary flags
+                if (model.IsPrimary && listing.Images.Any())
                 {
                     foreach (var img in listing.Images) img.IsPrimary = false;
                 }
 
-                var image = new SpaceImage
+                var newImage = new SpaceImage
                 {
                     SpaceId = id,
-                    ImageUrl = $"/images/{fileName}",
-                    IsPrimary = isPrimary || !listing.Images.Any()
+                    ImageUrl = $"/images/{uniqueFileName}",
+                    IsPrimary = model.IsPrimary || !listing.Images.Any()
                 };
 
-                _context.SpaceImages.Add(image);
+                _context.SpaceImages.Add(newImage);
                 await _context.SaveChangesAsync();
 
-                Console.WriteLine($"Image record saved: ID={image.ImageId}, ListingId={id}, URL={image.ImageUrl}");
-
-                return Ok(_mapper.Map<SpaceImageDto>(image));
+                return Ok(_mapper.Map<SpaceImageDto>(newImage));
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"=== IMAGE UPLOAD ERROR ===");
-                Console.WriteLine($"ListingId: {id}");
-                Console.WriteLine($"Error: {ex.Message}");
-                Console.WriteLine($"Inner: {ex.InnerException?.Message}");
-                Console.WriteLine($"Stack: {ex.StackTrace}");
-                return StatusCode(500, new { message = $"Image upload failed: {ex.InnerException?.Message ?? ex.Message}" });
+                Console.WriteLine($"Image Upload Failure: {ex.Message}");
+                return StatusCode(500, new { message = "Failed to upload image. Please try again later." });
             }
         }
 
@@ -316,20 +302,34 @@ namespace RentalBookingSystem.API.Controllers
             var listing = await _context.Listings.FindAsync(id);
             if (listing == null) return NotFound();
 
-            var vendorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            if (listing.VendorId != vendorId) return Forbid();
+            if (!IsAuthorized(listing)) return Forbid();
 
-            var image = await _context.SpaceImages.FirstOrDefaultAsync(i => i.ImageId == imageId && i.SpaceId == id);
-            if (image == null) return NotFound();
+            var imageToRemove = await _context.SpaceImages.FirstOrDefaultAsync(i => i.ImageId == imageId && i.SpaceId == id);
+            if (imageToRemove == null) return NotFound();
 
-            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", image.ImageUrl.TrimStart('/'));
-            if (System.IO.File.Exists(filePath)) System.IO.File.Delete(filePath);
+            // Local file deletion
+            var relativePath = imageToRemove.ImageUrl.TrimStart('/');
+            var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", relativePath);
+            if (System.IO.File.Exists(physicalPath)) System.IO.File.Delete(physicalPath);
 
-            _context.SpaceImages.Remove(image);
+            _context.SpaceImages.Remove(imageToRemove);
             await _context.SaveChangesAsync();
 
             return NoContent();
         }
+
+        #region Helper Methods
+
+        private int GetUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        private bool IsAuthorized(Listing listing)
+        {
+            var userId = GetUserId();
+            var userRole = User.FindFirstValue(ClaimTypes.Role);
+            return listing.VendorId == userId || userRole == "Admin";
+        }
+
+        #endregion
     }
 
     public class FileUploadModel
