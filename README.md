@@ -86,19 +86,29 @@ Features include:
 ```
 RentSpace/
 │
-├── RentSpace.Backend/         # ASP.NET Core API
+├── RentSpace.Backend/         # ASP.NET Core API (Server-side)
 │   ├── Controllers/           # API Endpoints (Auth, Listings, Bookings, Admin)
 │   ├── Services/              # Business Logic
-│   ├── Models/                # Database Entities & DTOs
-│   ├── Data/                  # DbContext & Data Seeder
+│   ├── Models/                # Database Entities
+│   ├── DTOs/                  # Data Transfer Objects
+│   ├── Data/                  # DbContext & Migrations
 │   └── Program.cs             # Application configuration
 │
-└── RentSpace.Frontend/        # Angular Application
-    ├── src/app/
-    │   ├── core/              # Guards, Services, Interceptors, Models
-    │   ├── features/          # Feature modules (Auth, Spaces, Admin, Vendor)
-    │   ├── shared/            # Reusable components and pipes
-    │   └── app.routes.ts      # Client-side routing
+├── RentSpace.Frontend/        # Angular Application (Client-side)
+│   ├── src/app/
+│   │   ├── core/              # Guards, Services, Interceptors
+│   │   ├── features/          # Feature modules (Auth, Spaces, Admin, Vendor)
+│   │   ├── shared/            # Reusable UI components
+│   │   └── data/              # Domain models and interfaces
+│
+├── RentSpace.Chatbot/         # Python AI Service
+│   ├── main.py                # FastAPI Entry point
+│   ├── knowledge_base.txt     # AI context and training data
+│   └── requirements.txt       # Python dependencies
+│
+├── docs/                      # System documentation & Architecture
+├── scripts/                   # Automation and setup scripts
+└── assets/                    # Shared design resources and media
 ```
 
 ---
